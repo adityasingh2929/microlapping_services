@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Amardeep — Precision Lapping & Polishing Machines
 
-## Getting Started
+Production homepage built from the approved Caption D Pencil design
+(`../design.pen`, final approved composition mirrored in
+`../design-caption-d-ox-alpha.pen`).
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS v4
+- GSAP + ScrollTrigger (scroll motion, pinned machine index)
+- Lenis (smooth scrolling, disabled with `prefers-reduced-motion`)
+- lucide-react icons
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # local dev
+npm run build    # production build
+npm run start    # serve production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Local preview URL: **http://localhost:3000**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    layout.tsx          # fonts (Geist / Geist Mono), metadata, smooth-scroll shell
+    page.tsx            # section composition
+    globals.css         # design tokens + base styles
+  components/
+    Hero.tsx            # 01 — full-screen hero, layered parallax, scroll cue
+    Range.tsx           # 02 — machine index; pinned scroll progress (desktop)
+    Precision.tsx       # 03 — editorial intro + MLP selector/spec table (switchable)
+    Quote.tsx           # 04 — quote form, proof rail
+    Footer.tsx          # 05 — footer
+    SmoothScroll.tsx    # Lenis integration
+  lib/
+    data.ts             # machine range, MLP specification data, proof stats
+    gsap.ts             # GSAP + ScrollTrigger registration
+public/
+  images/               # local imagery (see below)
+```
 
-## Learn More
+## Image assets — what to replace
 
-To learn more about Next.js, take a look at the following resources:
+All imagery was exported from the approved design and is stored locally in
+`public/images/`. Replace these files (keep the same filenames) with final
+photography:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| File                        | Used in            | Content                                   |
+| --------------------------- | ------------------ | ----------------------------------------- |
+| `hero-industrial.jpg`       | Hero background    | Industrial machinery, full-bleed          |
+| `machine-pneumatic.jpg`     | Range — featured   | Pneumatic lapping machine (flagship)      |
+| `machine-single-side.jpg`   | Range — index 01   | Single side lapping machine               |
+| `machine-tabletop.jpg`      | Range — index 02   | Tabletop lapping machine                  |
+| `machine-flat.jpg`          | Range — index 03   | Flat lapping machine                      |
+| `machine-double-sided.jpg`  | Range — index 04   | Double sided lapping machine              |
+| `precision-inspection.jpg`  | Precision — visual | Flatness verification / inspection scene  |
+| `quote-workshop.jpg`        | Quote — background | Workshop / factory floor, dark            |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+A grayscale treatment (`img-mono` utility in `globals.css`) is applied in
+code, so colour photography can be dropped in without design changes.
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Motion is wrapped in `gsap.matchMedia("(prefers-reduced-motion: no-preference)")`;
+  Lenis is disabled entirely for reduced-motion users.
+- The pinned machine-index effect runs on desktop (≥1024px) only; mobile and
+  tablet use normal scrolling.
+- The quote form is front-end only — wire the `onSubmit` handler in
+  `src/components/Quote.tsx` to your backend or form service.
+- Proof-rail numbers (2002 / 20+ / 6 / 100%) are placeholders from the design;
+  verify before publishing.
