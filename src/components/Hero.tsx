@@ -151,29 +151,6 @@ export default function Hero() {
   }, []);
 
   useEffect(() => {
-    const section = root.current;
-    if (!section || !window.matchMedia("(pointer: fine)").matches) return;
-
-    const moveX = gsap.quickSetter(section, "--cursor-x") as (value: string) => void;
-    const moveY = gsap.quickSetter(section, "--cursor-y") as (value: string) => void;
-    const onMove = (event: PointerEvent) => {
-      const bounds = section.getBoundingClientRect();
-      moveX(`${((event.clientX - bounds.left) / bounds.width) * 100}%`);
-      moveY(`${((event.clientY - bounds.top) / bounds.height) * 100}%`);
-    };
-    const onLeave = () => {
-      moveX("68%");
-      moveY("36%");
-    };
-    section.addEventListener("pointermove", onMove);
-    section.addEventListener("pointerleave", onLeave);
-    return () => {
-      section.removeEventListener("pointermove", onMove);
-      section.removeEventListener("pointerleave", onLeave);
-    };
-  }, []);
-
-  useEffect(() => {
     if (!isQuickNavOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;

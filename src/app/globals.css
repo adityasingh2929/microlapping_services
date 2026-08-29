@@ -106,15 +106,8 @@ body {
   will-change: transform, opacity;
 }
 
-.hero-section {
-  --cursor-x: 68%;
-  --cursor-y: 36%;
-}
-
 .hero-atmosphere {
-  background:
-    radial-gradient(ellipse 42% 48% at var(--cursor-x) var(--cursor-y), rgba(217, 138, 61, 0.22), transparent 68%),
-    linear-gradient(115deg, rgba(255, 255, 255, 0.045), transparent 36%, rgba(217, 138, 61, 0.08) 75%, transparent);
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.045), transparent 36%, rgba(217, 138, 61, 0.08) 75%, transparent);
   mix-blend-mode: screen;
   animation: hero-atmosphere-drift 12s ease-in-out infinite alternate;
   will-change: opacity, background-position;
@@ -135,8 +128,8 @@ body {
 }
 
 @keyframes hero-atmosphere-drift {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 2% -3%, -3% 2%; }
+  from { background-position: 0 0; }
+  to { background-position: -3% 2%; }
 }
 
 @media (hover: hover) and (pointer: fine) {
