@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
+import ExhibitionCarousel from "@/components/ExhibitionCarousel";
 import WorldMap, { type MapMarker } from "@/components/WorldMap";
 import {
   CONTACTS,
@@ -224,23 +224,13 @@ export default function Reach() {
             <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
               Seen at industry exhibitions
             </p>
-            <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
+            <ul className="mt-5 grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-6">
               {EXHIBITIONS.map((exhibition) => (
                 <li key={exhibition.year}>
-                  <figure className="group">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden border border-line bg-bg2/40">
-                      <Image
-                        src={exhibition.image}
-                        alt={exhibition.alt}
-                        fill
-                        sizes="(min-width: 1024px) 300px, (min-width: 640px) 30vw, 100vw"
-                        className="img-mono object-cover opacity-75 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
-                      />
-                    </div>
-                    <figcaption className="mono-label mt-2.5 text-[11px] tracking-[0.15em] text-dim">
-                      {exhibition.year}
-                    </figcaption>
-                  </figure>
+                  <ExhibitionCarousel
+                    year={exhibition.year}
+                    photos={exhibition.photos}
+                  />
                 </li>
               ))}
             </ul>

@@ -682,41 +682,117 @@ export const REACH_COUNTRIES: ReachCountry[] = [
   { code: "AE", name: "United Arab Emirates" },
 ];
 
+export interface ExhibitionPhoto {
+  /** Served from public/. */
+  src: string;
+  /** Describes only what is visible in the frame. */
+  alt: string;
+}
+
 export interface Exhibition {
   year: string;
   /**
-   * One photograph from that year's stand, served from public/. The year is
-   * taken from the supplied filename, never inferred from the picture.
+   * Every supplied photograph for that year, in filename order. The year is
+   * taken from the supplied folder and filename, never inferred from the
+   * picture.
    */
-  image: string;
-  /** Describes only what is visible in the frame. */
-  alt: string;
+  photos: ExhibitionPhoto[];
 }
 
 /**
  * Exhibition history. Only the years are supported - event names, venues,
  * cities, awards and outcomes were not available and are intentionally absent.
  *
- * Each year carries one photograph, chosen from the supplied
- * public/exhibition-images/<year>/ folders. The folder and filename
- * ("Exhibition-year2015-image-3-1.jpg") are the sole basis for the year; the
- * alt text describes what is in the frame and claims nothing further.
+ * The folder and filename ("2015/Exhibition-year2015-image-3-1.jpg") are the
+ * sole basis for the year. No photograph was assigned to a year by looking at
+ * it, and none was moved between years.
+ *
+ * Two photographs appeared twice across the supplied folders. The company
+ * confirmed each pair, and one copy of each was dropped rather than
+ * reassigned: 2017 image 1 (kept as 2019 image 2) and 2019 image 6 (kept as
+ * 2017 image 4). Five photographs now remain for each year.
+ *
+ * Alt text reports what is in the frame and nothing else. Where a photograph
+ * contains legible signage the alt text may quote that signage as signage -
+ * that is a description of the picture, not a claim made by this site. The
+ * mementos in the 2017 set read "Participant"; they are described as
+ * participation mementos and never as awards.
  */
 export const EXHIBITIONS: Exhibition[] = [
   {
     year: "2015",
-    image: "/exhibition-images/2015/Exhibition-year2015-image-3-1.jpg",
-    alt: "An exhibition stand of lapping machines, with a colleague working at one of them",
+    photos: [
+      {
+        src: "/exhibition-images/2015/Exhibition-year2015-image-1-1.jpg",
+        alt: "A lapping machine with two plates on an exhibition stand, beside a compressor and a control cabinet",
+      },
+      {
+        src: "/exhibition-images/2015/Exhibition-year2015-image-2-1.jpg",
+        alt: "Visitors gathered at the stand, talking with colleagues in Micro Lapping Machine shirts",
+      },
+      {
+        src: "/exhibition-images/2015/Exhibition-year2015-image-3-1.jpg",
+        alt: "An exhibition stand of lapping machines, with a colleague working at one of them",
+      },
+      {
+        src: "/exhibition-images/2015/Exhibition-year2015-image-4-1.jpg",
+        alt: "A stand under a Micro Lapping sign, with a lapping machine and boards of product photographs",
+      },
+      {
+        src: "/exhibition-images/2015/Exhibition-year2015-image-5-1.jpg",
+        alt: "Colleagues and visitors standing beside a lapping machine on the stand",
+      },
+    ],
   },
   {
     year: "2017",
-    image: "/exhibition-images/2017/Exhibition-year2017-image-1-1.jpg",
-    alt: "An exhibition stand signed Micro Lapping Machines and Amardeep Enterprise",
+    photos: [
+      {
+        src: "/exhibition-images/2017/Exhibition-year2017-image-2-1.jpg",
+        alt: "The stand seen from across the aisle, with machines, seating and a meeting table",
+      },
+      {
+        src: "/exhibition-images/2017/Exhibition-year2017-image-3-1.jpg",
+        alt: "A colleague standing beside a large sign outside the venue reading Engimach 2017",
+      },
+      {
+        src: "/exhibition-images/2017/Exhibition-year2017-image-4-1.jpg",
+        alt: "The lit stand at an angle, with machines, product boards and a meeting table",
+      },
+      {
+        src: "/exhibition-images/2017/Exhibition-year2017-image-5-1.jpg",
+        alt: "Three exhibition participation mementos displayed together on a shelf",
+      },
+      {
+        src: "/exhibition-images/2017/Exhibition-year2017-image-6-1.jpg",
+        alt: "A close view of one participation memento, a disc marked Participant",
+      },
+    ],
   },
   {
     year: "2019",
-    image: "/exhibition-images/2019/Exhibition-year2019-image-4-1.jpg",
-    alt: "Lapping machines on an exhibition stand, backed by a board of finished components",
+    photos: [
+      {
+        src: "/exhibition-images/2019/Exhibition-year2019-image-1-1.jpg",
+        alt: "Two lapping machines on the stand, in front of a board of finished components",
+      },
+      {
+        src: "/exhibition-images/2019/Exhibition-year2019-image-2-1.jpg",
+        alt: "The stand under Micro Lapping Machines signage, with machines and seating",
+      },
+      {
+        src: "/exhibition-images/2019/Exhibition-year2019-image-3-1.jpg",
+        alt: "Lapping machines with a control cabinet, backed by a board of finished components",
+      },
+      {
+        src: "/exhibition-images/2019/Exhibition-year2019-image-4-1.jpg",
+        alt: "Lapping machines on an exhibition stand, backed by a board of finished components",
+      },
+      {
+        src: "/exhibition-images/2019/Exhibition-year2019-image-5-1.jpg",
+        alt: "A colleague standing among the machines on the stand",
+      },
+    ],
   },
 ];
 

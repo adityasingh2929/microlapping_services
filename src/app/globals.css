@@ -269,6 +269,37 @@ button svg,
   }
 }
 
+/* ---------- Exhibition carousels (inside 08) ---------- */
+
+/*
+ * A plain scroll container with mandatory snapping, so touch swipe, trackpad
+ * swipe and momentum are the platform's own. The scrollbar is hidden because
+ * the position is already reported by the counter and the buttons; the element
+ * stays keyboard focusable and scrollable, so nothing is hidden from anyone
+ * who is not looking at it.
+ */
+.exh-track {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.exh-track::-webkit-scrollbar {
+  display: none;
+}
+
+.exh-slide {
+  scroll-snap-align: center;
+}
+
+/*
+ * Held down by a mouse, snapping is suspended: a mandatory snap and a
+ * scrollLeft being written on every pointermove pull against each other, and
+ * the drag loses. It is restored, and the track re-snapped, on release.
+ */
+.exh-track--dragging {
+  scroll-snap-type: none;
+}
+
 /* ---------- Ambient atmosphere (fixed page layer) ---------- */
 
 .tech-grid {
