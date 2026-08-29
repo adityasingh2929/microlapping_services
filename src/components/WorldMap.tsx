@@ -118,10 +118,14 @@ export default function WorldMap({
   markers,
   label,
   className,
+  activeMarker,
+  onActiveMarkerChange,
 }: {
   markers: MapMarker[];
   label: string;
   className?: string;
+  activeMarker?: string | null;
+  onActiveMarkerChange?: (code: string | null) => void;
 }) {
   const dots = useMemo(() => {
     const out: { x: number; y: number }[] = [];
@@ -148,9 +152,29 @@ export default function WorldMap({
         ))}
       </g>
 
-      <g aria-hidden>
+      <g>
         {markers.map((m) => (
-          <g key={m.code} className="wm-marker">
+          <g
+            key={m.code}
+            className="wm-marker cursor-pointer outline-none"
+            role="button"
+            tabIndex={0}
+            aria-label={`Show ${m.name}`}
+            aria-pressed={activeMarker === m.code}
+            onMouseEnter={() => onActiveMarkerChange?.(m.code)}
+            onMouseLeave={() => onActiveMarkerChange?.(null)}
+            onFocus={() => onActiveMarkerChange?.(m.code)}
+            onBlur={() => onActiveMarkerChange?.(null)}
+            onClick={() => onActiveMarkerChange?.(m.code)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onActiveMarkerChange?.(
+                  activeMarker === m.code ? null : m.code
+                );
+              }
+            }}
+          >
             {m.home ? (
               <circle
                 cx={m.lon}
@@ -168,7 +192,16 @@ export default function WorldMap({
               r={m.home ? 2.9 : 2}
               className="fill-amber"
             />
-            <title>{m.name}</title>
+            {activeMarker === m.code ? (
+              <text
+                x={m.lon}
+                y={-m.lat - (m.home ? 8 : 5)}
+                textAnchor="middle"
+                className="fill-ink text-[6px] font-medium"
+              >
+                {m.name}
+              </text>
+            ) : null}
           </g>
         ))}
       </g>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import ExhibitionCarousel from "@/components/ExhibitionCarousel";
 import WorldMap, { type MapMarker } from "@/components/WorldMap";
+import IndiaMap, { INDIA_MAP_MARKERS } from "@/components/IndiaMap";
 import {
   CONTACTS,
   EXHIBITIONS,
@@ -44,8 +45,20 @@ const COORDS: Record<string, [lon: number, lat: number]> = {
   AE: [54, 24],
 };
 
+const DOMESTIC_CITY_COLUMNS = [
+  INDIA_MAP_MARKERS.slice(0, 10),
+  INDIA_MAP_MARKERS.slice(10),
+];
+
 export default function Reach() {
   const root = useRef<HTMLElement>(null);
+  const [mapView, setMapView] = useState<"international" | "domestic">(
+    "international"
+  );
+  const [activeMarker, setActiveMarker] = useState<string | null>(null);
+  const [activeDomesticMarker, setActiveDomesticMarker] = useState<string | null>(
+    null
+  );
 
   const markers = useMemo<MapMarker[]>(
     () =>
@@ -164,56 +177,162 @@ export default function Reach() {
         {/* Part B — where the machines have gone. */}
         <div className="reach-world mt-16 lg:mt-20">
           <h3 className="max-w-[640px] text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
-            SHIPPED BEYOND INDIA.
+            SHOWING EXPORTS.
           </h3>
           <p className="mt-4 max-w-[48ch] text-sm leading-relaxed text-dim">
-            Machines from Ahmedabad have gone to these markets.
+            Machines from Ahmedabad have gone to these named markets.
           </p>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
-            {/* The map is this scene's visual plane. */}
+          <div
+            className="mt-10 inline-flex border border-line p-1"
+            role="tablist"
+            aria-label="Export location map"
+          >
+            {([
+              ["international", "INTERNATIONAL"],
+              ["domestic", "DOMESTIC"],
+            ] as const).map(([view, label]) => (
+              <button
+                key={view}
+                id={`reach-tab-${view}`}
+                type="button"
+                role="tab"
+                aria-selected={mapView === view}
+                aria-controls={`reach-panel-${view}`}
+                tabIndex={mapView === view ? 0 : -1}
+                onClick={() => {
+                  setMapView(view);
+                  setActiveMarker(null);
+                  if (view === "domestic") setActiveDomesticMarker(null);
+                }}
+                className={`mono-label px-3 py-2 text-[11px] tracking-[0.15em] transition-colors motion-reduce:transition-none sm:px-4 ${
+                  mapView === view
+                    ? "bg-ink text-bg"
+                    : "text-dim hover:text-ink focus-visible:bg-bg2 focus-visible:text-ink"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {mapView === "international" ? (
             <div
-              data-scene-plane="visual"
-              className="border border-line bg-bg2/40 p-3 sm:p-6"
+              id="reach-panel-international"
+              role="tabpanel"
+              aria-labelledby="reach-tab-international"
+              className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-14"
             >
-              <WorldMap
-                markers={markers}
-                label={`World map. ${HOME_COUNTRY.name} is marked as the home country, alongside ${REACH_COUNTRIES.map(
-                  (c) => c.name
-                ).join(", ")}. The same names are listed as text beside the map.`}
-                className="h-auto w-full"
-              />
-              <p className="mono-label mt-4 text-[11px] leading-relaxed tracking-[0.12em] text-dim">
-                The markets named here — not every country supplied
-              </p>
+              <div
+                data-scene-plane="visual"
+                className="border border-line bg-bg2/40 p-3 sm:p-6"
+              >
+                <WorldMap
+                  markers={markers}
+                  activeMarker={activeMarker}
+                  onActiveMarkerChange={setActiveMarker}
+                  label={`World map. ${HOME_COUNTRY.name} is marked as the home country, alongside ${REACH_COUNTRIES.map(
+                    (c) => c.name
+                  ).join(", ")}. Markers can be focused or selected to show each country name.`}
+                  className="h-auto w-full"
+                />
+                <p className="mono-label mt-4 text-[11px] leading-relaxed tracking-[0.12em] text-dim">
+                  {activeMarker
+                    ? markers.find((marker) => marker.code === activeMarker)
+                        ?.name
+                    : "Focus or select a marker to show its name."}
+                </p>
+              </div>
+
+              <div>
+                <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
+                  Home
+                </p>
+                <p className="mt-3 border-b border-line pb-3 text-base font-semibold tracking-[-0.01em]">
+                  {HOME_COUNTRY.name}
+                </p>
+
+                <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
+                  We also ship to
+                </p>
+                <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                  {REACH_COUNTRIES.map((country) => (
+                    <li
+                      key={country.code}
+                      className="flex items-baseline gap-3 border-b border-line py-2.5 text-sm"
+                    >
+                      <span className="mono-label text-[11px] tracking-[0.12em] text-dim">
+                        {country.code}
+                      </span>
+                      <span className="text-ink">{country.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
+          ) : (
+            <div
+              id="reach-panel-domestic"
+              role="tabpanel"
+              aria-labelledby="reach-tab-domestic"
+              className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-14"
+            >
+              <div
+                data-scene-plane="visual"
+                className="border border-line bg-bg2/40 p-3 sm:p-6"
+              >
+                <IndiaMap
+                  activeMarker={activeDomesticMarker}
+                  onActiveMarkerChange={setActiveDomesticMarker}
+                  className="h-auto w-full"
+                />
+                <p className="mono-label mt-4 min-h-[2.25rem] text-[11px] leading-relaxed tracking-[0.12em] text-dim sm:min-h-0">
+                  {activeDomesticMarker
+                    ? INDIA_MAP_MARKERS.find(
+                        (marker) => marker.code === activeDomesticMarker
+                      )?.name
+                    : "Focus or select a marker to show its name."}
+                </p>
+              </div>
 
-            <div>
-              <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
-                Home
-              </p>
-              <p className="mt-3 border-b border-line pb-3 text-base font-semibold tracking-[-0.01em]">
-                {HOME_COUNTRY.name}
-              </p>
+              <div>
+                <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
+                  Home
+                </p>
+                <p className="mt-3 border-b border-line pb-3 text-base font-semibold tracking-[-0.01em]">
+                  {HOME_COUNTRY.name}
+                </p>
 
-              <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
-                We also ship to
-              </p>
-              <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                {REACH_COUNTRIES.map((country) => (
-                  <li
-                    key={country.code}
-                    className="flex items-baseline gap-3 border-b border-line py-2.5 text-sm"
-                  >
-                    <span className="mono-label text-[11px] tracking-[0.12em] text-dim">
-                      {country.code}
-                    </span>
-                    <span className="text-ink">{country.name}</span>
-                  </li>
-                ))}
-              </ul>
-
+                <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
+                  We also ship to
+                </p>
+                <ul className="mt-3 grid grid-cols-2 gap-x-8">
+                  {DOMESTIC_CITY_COLUMNS.map((column) => (
+                    <li key={column[0].code}>
+                      <ul>
+                        {column.map((city) => (
+                          <li
+                            key={city.code}
+                            className="flex items-baseline gap-3 border-b border-line py-2.5 text-sm"
+                          >
+                            <span className="mono-label text-[11px] tracking-[0.12em] text-dim">
+                              {city.stateCode}
+                            </span>
+                            <span className="text-ink">{city.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
+          )}
+
+          <div className="sr-only" aria-live="polite">
+            {mapView === "international"
+              ? "International export map selected"
+              : "Domestic India map selected"}
           </div>
 
           {/* Part C — evidence, not decoration. One restrained strip of stand

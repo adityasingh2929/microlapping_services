@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
+import type { EnquiryPayload, EnquiryType } from "@/lib/enquiry";
 
 const FIELDS = [
   { id: "name", label: "Full Name", type: "text", autoComplete: "name" },
@@ -29,18 +30,79 @@ const fieldDomId = (id: string) => `quote-${id}`;
 export default function Quote() {
   const root = useRef<HTMLElement>(null);
   const application = useRef<HTMLInputElement>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
   const [selectedMachine, setSelectedMachine] = useState("");
+  const [enquiryType, setEnquiryType] =
+    useState<EnquiryType>("general-enquiry");
 
   useEffect(() => {
     const onMachineSelected = (event: Event) => {
       const machine = (event as CustomEvent<string>).detail;
       setSelectedMachine(machine);
+      setEnquiryType("machine-specific-quote");
+      setStatus("idle");
       window.setTimeout(() => application.current?.focus(), 700);
     };
     window.addEventListener("amardeep:quote-machine", onMachineSelected);
     return () => window.removeEventListener("amardeep:quote-machine", onMachineSelected);
   }, []);
+
+  const submitEnquiry = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "submitting" || status === "success") return;
+
+    const fields = new FormData(event.currentTarget);
+    const optionalText = (name: string) => {
+      const value = fields.get(name);
+      return typeof value === "string" && value.trim() ? value : undefined;
+    };
+
+    if (fields.get("consent") !== "on") {
+      setStatus("error");
+      return;
+    }
+
+    const payload: EnquiryPayload = {
+      name: String(fields.get("name") ?? ""),
+      ...(optionalText("company")
+        ? { company: optionalText("company") }
+        : {}),
+      email: String(fields.get("email") ?? ""),
+      ...(optionalText("phone") ? { phone: optionalText("phone") } : {}),
+      ...(optionalText("application")
+        ? { machineApplication: optionalText("application") }
+        : {}),
+      ...(optionalText("requirements")
+        ? { requirements: optionalText("requirements") }
+        : {}),
+      consent: true,
+      enquiryType,
+      ...(optionalText("honeypot")
+        ? { honeypot: optionalText("honeypot") }
+        : {}),
+    };
+
+    setStatus("submitting");
+    try {
+      const response = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result: unknown = await response.json().catch(() => null);
+      const accepted =
+        response.ok &&
+        typeof result === "object" &&
+        result !== null &&
+        "ok" in result &&
+        result.ok === true;
+      setStatus(accepted ? "success" : "error");
+    } catch {
+      setStatus("error");
+    }
+  };
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -166,10 +228,8 @@ export default function Quote() {
           {/* Form */}
           <form
             className="quote-form w-full max-w-[500px] rounded-[3px] bg-card p-8 will-anim md:p-10"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSubmitted(true);
-            }}
+            onSubmit={submitEnquiry}
+            aria-busy={status === "submitting"}
           >
             <h3 className="text-[22px] font-semibold text-card-ink">
               Request a Quote
@@ -219,6 +279,20 @@ export default function Quote() {
               />
             </div>
 
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
+            >
+              <label htmlFor="quote-honeypot">Leave this field empty</label>
+              <input
+                id="quote-honeypot"
+                name="honeypot"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
             <div className="field-underline mt-5 pb-2.5">
               <label
                 htmlFor="requirements"
@@ -251,10 +325,10 @@ export default function Quote() {
             <div className="mt-6 flex justify-end">
               <button
                 type="submit"
-                aria-live="polite"
-                className="cta-primary flex w-[200px] items-center justify-center gap-2.5 rounded-full bg-amber px-6 py-3 text-[12px] font-semibold tracking-[0.15em] text-bg"
+                disabled={status === "submitting" || status === "success"}
+                className="cta-primary flex w-[200px] items-center justify-center gap-2.5 rounded-full bg-amber px-6 py-3 text-[12px] font-semibold tracking-[0.15em] text-bg disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {submitted ? (
+                {status === "success" ? (
                   <>
                     REQUEST RECEIVED
                     <svg
@@ -275,6 +349,8 @@ export default function Quote() {
                       />
                     </svg>
                   </>
+                ) : status === "submitting" ? (
+                  "SENDING REQUEST"
                 ) : (
                   <>
                     REQUEST QUOTE
@@ -283,9 +359,14 @@ export default function Quote() {
                 )}
               </button>
             </div>
-            {submitted && (
+            {status === "success" && (
               <p role="status" className="mt-3 text-right text-[12px] text-card-dim">
                 Thank you — we have your request.
+              </p>
+            )}
+            {status === "error" && (
+              <p role="alert" className="mt-3 text-right text-[12px] text-[#8f342b]">
+                We could not send your request. Please try again.
               </p>
             )}
           </form>
