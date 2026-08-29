@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowRight, Search } from "lucide-react";
 import { gsap } from "@/lib/gsap";
@@ -11,11 +16,12 @@ import { gsap } from "@/lib/gsap";
  * rendered on the page; no "#" placeholders.
  */
 const NAV_LINKS: { label: string; href: string }[] = [
-  { label: "Home", href: "#home" },
   { label: "Machines", href: "#machines" },
+  { label: "Process", href: "#process" },
   { label: "Applications", href: "#applications" },
   { label: "Company", href: "#company" },
-  { label: "Contact", href: "#quote" },
+  { label: "Exhibitions", href: "#exhibitions" },
+  { label: "Resources", href: "#resources" },
 ];
 
 /** Full section index, exposed from the quick-navigation menu. */
@@ -27,8 +33,10 @@ const QUICK_NAV_LINKS: { label: string; href: string }[] = [
   { label: "Engineering & Quality", href: "#process" },
   { label: "Company", href: "#company" },
   { label: "Global Reach", href: "#reach" },
+  { label: "Exhibitions", href: "#exhibitions" },
   { label: "Resources", href: "#resources" },
-  { label: "Request a Quote", href: "#quote" },
+  { label: "Get a Quote", href: "#quote" },
+  { label: "Contact", href: "#contact" },
 ];
 
 export default function Hero() {
@@ -37,6 +45,23 @@ export default function Hero() {
   const navPill = useRef<HTMLElement>(null);
   const quickNavToggle = useRef<HTMLButtonElement>(null);
   const [isQuickNavOpen, setIsQuickNavOpen] = useState(false);
+
+  const followQuickNav = (
+    event: ReactMouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    event.preventDefault();
+    const destination = document.querySelector(href);
+    if (!(destination instanceof HTMLElement)) return;
+    history.replaceState(null, "", href);
+    destination.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+    setIsQuickNavOpen(false);
+  };
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -188,47 +213,44 @@ export default function Hero() {
       </div>
 
       {/* Navigation */}
-      <header className="hero-nav relative z-10 flex items-center justify-between px-5 py-6 md:px-8">
+      <header className="hero-nav relative z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-7 md:px-8 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <nav
           ref={navPill}
-          aria-label="Primary"
+          aria-label="Brand and quick navigation"
           data-open={isQuickNavOpen}
-          className="nav-pill flex items-center gap-2 rounded-full border border-white/10 bg-black/40 py-2.5 pl-5 pr-3 backdrop-blur-sm"
+          className="nav-pill relative flex w-fit items-center gap-2.5 rounded-full border border-white/10 bg-black/40 py-2 pl-3 pr-2.5 backdrop-blur-sm"
         >
           <a
             href="#home"
-            className="nav-wordmark text-sm font-bold tracking-[0.18em] text-ink"
+            aria-label="Amardeep Enterprise — home"
+            className="nav-wordmark flex items-center gap-3 text-[15px] font-bold tracking-[0.18em] text-ink"
           >
-            AMARDEEP
+            <Image
+              src="/logos/amardeep-enterprise-removebg-preview.png"
+              alt=""
+              width={129}
+              height={120}
+              priority
+              sizes="48px"
+              className="h-12 w-auto object-contain"
+            />
+            <span className="hidden sm:inline">AMARDEEP</span>
           </a>
-          <span className="mx-2 hidden h-4 w-px bg-white/15 lg:block" aria-hidden />
-          <ul className="hidden items-center gap-6 lg:flex">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="nav-link text-sm text-ink/85 hover:text-amber"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
           <button
             ref={quickNavToggle}
             type="button"
-            aria-label="Open quick navigation"
+            aria-label={isQuickNavOpen ? "Close quick navigation" : "Open quick navigation"}
             aria-expanded={isQuickNavOpen}
             aria-controls="quick-navigation"
             onClick={() => setIsQuickNavOpen((open) => !open)}
-            className="nav-toggle ml-1 grid h-8 w-8 place-items-center rounded-full text-ink/80 hover:text-amber"
+            className="nav-toggle grid h-12 w-12 place-items-center rounded-full text-ink/80 hover:text-amber xl:hidden"
           >
             <Search size={15} aria-hidden />
           </button>
           <div
             id="quick-navigation"
             data-open={isQuickNavOpen}
-            className="quick-nav absolute left-0 top-[calc(100%+0.6rem)] w-[220px] rounded-2xl border border-white/10 bg-[#151515]/95 p-2 shadow-2xl backdrop-blur-md"
+            className="quick-nav absolute left-0 top-[calc(100%+0.6rem)] w-[220px] rounded-2xl border border-white/10 bg-[#151515]/95 p-2 shadow-2xl backdrop-blur-md xl:hidden"
           >
             <p className="mono-label px-3 pb-2 pt-1 text-[10px] tracking-[0.16em] text-dim">QUICK NAVIGATION</p>
             <div className="max-h-[min(70svh,26rem)] overflow-y-auto overscroll-contain">
@@ -236,8 +258,8 @@ export default function Hero() {
                 <a
                   key={href}
                   href={href}
-                  onClick={() => setIsQuickNavOpen(false)}
-                  className="quick-nav-item block rounded-xl px-3 py-2.5 text-sm text-ink/85 hover:text-amber"
+                  onClick={(event) => followQuickNav(event, href)}
+                  className="quick-nav-item block rounded-xl px-3 py-3 text-sm text-ink/85 hover:text-amber"
                 >
                   {label}
                 </a>
@@ -245,45 +267,66 @@ export default function Hero() {
             </div>
           </div>
         </nav>
-        <a
-          href="#quote"
-          className="nav-cta flex items-center gap-2.5 rounded-full bg-amber py-2.5 pl-5 pr-3 text-sm font-semibold text-bg transition-transform hover:scale-[1.02]"
+
+        <nav
+          aria-label="Primary"
+          className="nav-pill hidden rounded-full border border-white/10 bg-black/40 px-8 py-4.5 backdrop-blur-sm xl:block xl:justify-self-center"
         >
-          Get a Quote
-          <span
-            aria-hidden
-            className="grid h-6 w-6 place-items-center rounded-full border border-bg/30 text-xs text-bg"
-          >
-            0
-          </span>
-        </a>
+          <ul className="flex items-center gap-8">
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="nav-link text-[15px] text-ink/85 hover:text-amber"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div
+          aria-label="Micro"
+          className="flex min-h-12 justify-self-end items-center rounded-full border border-card-line/60 bg-card px-5 py-2.5"
+        >
+          <Image
+            src="/logos/amardeep-enterprise-Micro-removebg-preview.png"
+            alt="Micro"
+            width={150}
+            height={53}
+            priority
+            sizes="102px"
+            className="h-8 w-auto object-contain"
+          />
+        </div>
       </header>
 
       {/* Headline */}
       <div
         ref={content}
-        className="relative z-10 flex flex-1 items-center justify-end px-5 md:px-16"
+        className="relative z-10 flex flex-1 items-center justify-center px-5 pb-[5vh] md:px-16"
       >
-        <div className="flex max-w-[640px] flex-col items-end text-right">
-          <h1 className="overflow-hidden text-[clamp(2.4rem,6vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
+        <div className="flex max-w-[860px] flex-col items-center text-center">
+          <h1 className="overflow-hidden text-[clamp(2.65rem,6.4vw,4.25rem)] font-semibold leading-[1.06] tracking-[-0.02em]">
             <span className="hero-line block will-anim">PRECISION MACHINES.</span>
             <span className="hero-line block will-anim">ENGINEERED TO ORDER.</span>
           </h1>
-          <p className="hero-fade mt-5 max-w-[420px] text-[16px] leading-relaxed text-dim will-anim">
+          <p className="hero-fade mt-6 max-w-[530px] text-[17px] leading-relaxed text-dim will-anim">
             Lapping and polishing machines built and specified to your line —
             material, finish and tolerance confirmed before anything ships.
           </p>
-          <div className="hero-fade mt-7 flex items-center gap-5 will-anim">
+          <div className="hero-fade mt-8 flex items-center gap-6 will-anim">
             <a
               href="#quote"
-              className="cta-primary group flex items-center gap-2.5 rounded-full bg-amber px-6 py-3 text-sm font-semibold text-bg"
+              className="cta-primary group flex items-center gap-3 rounded-full bg-amber px-7 py-3.5 text-[15px] font-semibold text-bg"
             >
-              Configure &amp; Get Quote
-              <ArrowRight size={15} aria-hidden className="cta-arrow" />
+              Tell us about your part
+              <ArrowRight size={16} aria-hidden className="cta-arrow" />
             </a>
             <a
               href="#machines"
-              className="text-sm text-ink underline-offset-4 transition-colors hover:text-amber hover:underline"
+              className="py-3.5 text-[15px] text-ink underline-offset-4 transition-colors hover:text-amber hover:underline"
             >
               View all machines
             </a>

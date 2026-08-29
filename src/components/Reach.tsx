@@ -338,7 +338,7 @@ export default function Reach() {
               photographs, kept small and secondary to the location and the
               map above it. Each year is the year on the supplied file; no
               event, venue or outcome is claimed. */}
-          <div className="reach-shows mt-14 border-t border-line pt-6">
+          <div id="exhibitions" className="reach-shows mt-14 border-t border-line pt-6">
             <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
               Seen at industry exhibitions
             </p>

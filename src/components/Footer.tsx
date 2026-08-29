@@ -26,12 +26,13 @@ import { CONTACTS, SOCIAL_LINKS } from "@/lib/data";
 
 /** Page anchors, each of which resolves to a section that exists. */
 const NAV = [
-  { label: "Home", href: "#home" },
   { label: "Machines", href: "#machines" },
+  { label: "Process", href: "#process" },
   { label: "Applications", href: "#applications" },
   { label: "Company", href: "#company" },
+  { label: "Exhibitions", href: "#exhibitions" },
   { label: "Resources", href: "#resources" },
-  { label: "Request a quote", href: "#quote" },
+  { label: "Get a Quote", href: "#quote" },
 ];
 
 const headClass = "mono-label text-[11px] font-normal tracking-[0.2em] text-amber";
@@ -82,7 +83,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer ref={root} aria-label="Site footer" className="bg-footer-bg">
+    <footer ref={root} id="contact" aria-label="Site footer" className="bg-footer-bg">
       <div className="mx-auto max-w-[1440px] px-5 pb-7 pt-16 md:px-16">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(0,300px)_repeat(3,minmax(0,1fr))] lg:gap-10">
           {/* Who */}
