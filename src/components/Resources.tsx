@@ -1,81 +1,123 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import SpecTable from "@/components/SpecTable";
-import { BROCHURE, VIDEO } from "@/lib/data";
+import { BROCHURE } from "@/lib/data";
 
 /**
- * 09 — RESOURCES (structural shell).
+ * 09 — RESOURCES.
  *
- * This is the new home of the MLP specification configurator, which moved out
- * of Precision.tsx into SpecTable.tsx. The brochure is linked from the BROCHURE
- * data, not embedded — no PDF viewer here by design.
+ * A reference stop, not another pitch. Two things only: the machine numbers,
+ * and the brochure. The video link that used to sit here has moved out — the
+ * company video is section 07's, and a second copy of it here would be a third
+ * category this section does not need.
+ *
+ * Specs come from SpecTable, which owns MLP_MODELS / SPEC_ORDER / SPEC_LABELS /
+ * MLP_SPEC_NOTES. Nothing is re-declared here.
+ *
+ * The brochure is linked, never embedded — no iframe, no viewer. Both actions
+ * point at BROCHURE.href, the real PDF in public/: one opens it, one saves it.
+ *
+ * No GSAP in this section by design. It reads as the calm reference point near
+ * the end of the journey, and SpecTable already carries its own restrained,
+ * reduced-motion-gated reveal.
  */
 export default function Resources() {
   return (
     <section
       id="resources"
-      aria-label="Resources"
-      className="border-t border-line bg-bg2"
+      data-scene
+      aria-labelledby="resources-title"
+      className="story-scene border-t border-line bg-bg2"
     >
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
+      <div aria-hidden data-scene-env className="story-scene__env">
+        <div data-scene-glow className="story-scene__glow" />
+      </div>
+      {/* STAGE — the calm reference scene; one plane, no parallax. */}
+      <div
+        data-scene-stage
+        className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
+      >
         <p className="mono-label text-xs tracking-[0.2em] text-amber">
           09 — RESOURCES
         </p>
-        <h2 className="mt-4 max-w-[520px] text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.01em]">
-          SPECIFICATIONS
-          <br />
-          AND DOWNLOADS
+        <h2
+          id="resources-title"
+          className="mt-4 text-[clamp(2rem,4.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.015em]"
+        >
+          NEED THE DETAILS?
         </h2>
+        <p className="mt-5 max-w-[48ch] text-sm leading-relaxed text-dim">
+          The machine numbers, and the full brochure.
+        </p>
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-16">
-          {/* MLP specification configurator */}
+        <div className="mt-12 grid gap-12 border-t border-line pt-10 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-20 lg:pt-12">
+          {/* Machine numbers */}
           <div>
-            <p className="mono-label text-[10px] tracking-[0.15em] text-dim">
-              MLP SPECIFICATIONS
+            <h3 className="text-lg font-semibold tracking-[-0.01em]">
+              Machine specifications.
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-dim">
+              Pick a size to see its numbers.
             </p>
-            <div className="mt-5">
+            {/* Safety net: if the table ever outgrows a narrow screen it
+                scrolls here, not the page. */}
+            <div className="mt-6 max-w-full overflow-x-auto">
               <SpecTable />
             </div>
           </div>
 
-          {/* Downloads and links */}
-          <div>
-            <p className="mono-label text-[10px] tracking-[0.15em] text-dim">
-              DOWNLOADS
+          {/* The brochure */}
+          <div className="lg:max-w-[440px]">
+            <h3 className="text-lg font-semibold tracking-[-0.01em]">
+              The full brochure.
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-dim">
+              Our printed brochure, as a PDF.
             </p>
-            <ul className="mt-5 max-w-[440px]">
-              <li className="border-b border-line">
+
+            <div className="mt-6 border border-line bg-bg/40 p-5">
+              <p className="mono-label text-[10px] tracking-[0.15em] text-amber">
+                {BROCHURE.format} · {BROCHURE.pages} pages
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink">
+                {BROCHURE.title}
+              </p>
+
+              <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:gap-6">
                 <a
                   href={BROCHURE.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start justify-between gap-6 py-4 text-sm text-ink hover:text-amber"
+                  className="inline-flex items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
                 >
-                  <span>
-                    {BROCHURE.title}
-                    <span className="mono-label mt-1 block text-[10px] tracking-[0.12em] text-dim">
-                      {BROCHURE.format} · {BROCHURE.pages} PAGES
-                    </span>
+                  View brochure
+                  <span className="sr-only">
+                    ({BROCHURE.format}, opens in a new tab)
                   </span>
-                  <ArrowUpRight size={15} aria-hidden className="mt-0.5 shrink-0" />
+                  <ArrowUpRight size={15} aria-hidden className="cta-arrow" />
                 </a>
-              </li>
-              <li className="border-b border-line">
                 <a
-                  href={VIDEO.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-start justify-between gap-6 py-4 text-sm text-ink hover:text-amber"
+                  href={BROCHURE.href}
+                  download
+                  className="inline-flex items-center gap-2.5 text-sm text-dim transition-colors hover:text-amber"
                 >
-                  <span>
-                    Machines in operation
-                    <span className="mono-label mt-1 block text-[10px] tracking-[0.12em] text-dim">
-                      VIDEO · YOUTUBE
-                    </span>
-                  </span>
-                  <ArrowUpRight size={15} aria-hidden className="mt-0.5 shrink-0" />
+                  Download brochure
+                  <span className="sr-only">({BROCHURE.format})</span>
+                  <ArrowDown size={15} aria-hidden />
                 </a>
-              </li>
-            </ul>
+              </div>
+            </div>
+
+            <p className="mt-8 text-sm leading-relaxed text-dim">
+              Need help choosing?{" "}
+              <a
+                href="#quote"
+                className="text-ink underline decoration-line underline-offset-4 transition-colors hover:text-amber hover:decoration-amber"
+              >
+                Tell us about your part
+              </a>
+              .
+            </p>
           </div>
         </div>
       </div>

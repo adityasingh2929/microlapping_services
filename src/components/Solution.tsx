@@ -1,8 +1,4 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
-import { gsap } from "@/lib/gsap";
 import { SOLUTION_GROUPS, type SolutionGroupId } from "@/lib/data";
 
 /**
@@ -30,61 +26,23 @@ const PLAIN: Record<SolutionGroupId, string> = {
 };
 
 export default function Solution() {
-  const root = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".sol-copy > *",
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.1,
-            stagger: 0.13,
-            ease: "power3.out",
-            scrollTrigger: { trigger: root.current, start: "top 74%" },
-          }
-        );
-        gsap.fromTo(
-          ".sol-row",
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.12,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".sol-list", start: "top 82%" },
-          }
-        );
-        gsap.fromTo(
-          ".sol-outro",
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".sol-outro", start: "top 92%" },
-          }
-        );
-      }, root);
-      return () => ctx.revert();
-    });
-    return () => mm.revert();
-  }, []);
-
   return (
     <section
-      ref={root}
       id="solution"
+      data-scene
       aria-labelledby="solution-title"
-      className="border-t border-line bg-bg"
+      className="story-scene border-t border-line bg-bg"
     >
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
+
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
+      <div aria-hidden data-scene-env className="story-scene__env">
+        <div data-scene-glow className="story-scene__glow" />
+      </div>
+      {/* STAGE — no image here, so the scene stays a single plane. */}
+      <div
+        data-scene-stage
+        className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
+      >
         <div className="sol-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
             04 — COMPLETE SOLUTION

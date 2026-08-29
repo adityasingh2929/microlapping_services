@@ -3,42 +3,47 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
+import { CONTACTS, SOCIAL_LINKS } from "@/lib/data";
 
-const COLUMNS: { head: string; links: { label: string; href: string }[] }[] = [
-  {
-    head: "MACHINES",
-    links: [
-      { label: "Pneumatic Lapping", href: "#machines" },
-      { label: "Single Side", href: "#machines" },
-      { label: "Tabletop", href: "#machines" },
-      { label: "Flat Lapping", href: "#machines" },
-      { label: "Double Sided", href: "#machines" },
-    ],
-  },
-  {
-    head: "COMPANY",
-    links: [
-      { label: "Craft", href: "#process" },
-      { label: "Applications", href: "#applications" },
-      { label: "Export", href: "#reach" },
-      { label: "Resources", href: "#resources" },
-    ],
-  },
-  {
-    head: "CONTACT",
-    links: [
-      { label: "+91 93761 75732", href: "tel:+919376175732" },
-      { label: "+91 97373 39090", href: "tel:+919737339090" },
-      {
-        label: "info@amardeepmicrolapping.com",
-        href: "mailto:info@amardeepmicrolapping.com",
-      },
-    ],
-  },
+/**
+ * 11 — FOOTER.
+ *
+ * The practical ending: who to call, where to write, where to visit, where to
+ * go on the page. No marketing block, no map (section 08 owns that), no
+ * newsletter.
+ *
+ * Every contact string comes from CONTACTS — people, emails and address are
+ * never retyped here, so the footer cannot drift from the rest of the site.
+ * Socials come from SOCIAL_LINKS and are rendered as text labels: lucide-react
+ * has no X mark, and mixing one text label into a row of icons reads worse than
+ * four consistent labels. No second icon library was added.
+ *
+ * The old Privacy Policy / Terms of Sale links were href="#" — dead controls
+ * that looked real. There is no approved legal copy to link to, so they are
+ * removed rather than faked.
+ * TODO: restore both as real links once legal pages exist.
+ */
+
+/** Page anchors, each of which resolves to a section that exists. */
+const NAV = [
+  { label: "Home", href: "#home" },
+  { label: "Machines", href: "#machines" },
+  { label: "Applications", href: "#applications" },
+  { label: "Company", href: "#company" },
+  { label: "Resources", href: "#resources" },
+  { label: "Request a quote", href: "#quote" },
 ];
+
+const headClass = "mono-label text-[10px] font-normal tracking-[0.2em] text-amber";
+const linkClass =
+  "text-[12.5px] text-footer-link underline-offset-4 transition-colors hover:text-amber hover:underline";
 
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
+
+  const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+    CONTACTS.address.oneLine
+  )}`;
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -70,20 +75,6 @@ export default function Footer() {
             },
           }
         );
-        gsap.fromTo(
-          ".footer-reveal:last-child",
-          { x: -18 },
-          {
-            x: 0,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: 1.5,
-            },
-          }
-        );
       }, root);
       return () => ctx.revert();
     });
@@ -93,70 +84,115 @@ export default function Footer() {
   return (
     <footer ref={root} aria-label="Site footer" className="bg-footer-bg">
       <div className="mx-auto max-w-[1440px] px-5 pb-7 pt-16 md:px-16">
-        {/* Top */}
-        <div className="flex flex-col justify-between gap-12 md:flex-row">
-          <div className="footer-reveal max-w-[360px]">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(0,300px)_repeat(3,minmax(0,1fr))] lg:gap-10">
+          {/* Who */}
+          <div className="footer-reveal">
             <p className="text-[17px] font-semibold tracking-[0.25em] text-ink">
               AMARDEEP
             </p>
             <p className="mt-3.5 max-w-[300px] text-[12.5px] leading-relaxed text-dim">
-              Lapping and polishing machines, engineered and specified to order
-              for precision finishing lines.
+              Lapping and polishing machines, made in Ahmedabad, India.
             </p>
           </div>
-          <div className="footer-reveal flex flex-wrap gap-x-16 gap-y-10">
-            {COLUMNS.map((col) => (
-              <nav key={col.head} aria-label={col.head}>
-                <p className="mono-label text-[10px] tracking-[0.2em] text-amber">
-                  {col.head}
-                </p>
-                <ul className="mt-3 space-y-2.5">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-[12.5px] text-footer-link underline-offset-4 transition-colors hover:text-amber hover:underline"
-                      >
-                        {link.label}
-                        {link.href.startsWith("http") && (
-                          <ArrowUpRight
-                            size={11}
-                            aria-hidden
-                            className="ml-1 inline"
-                          />
-                        )}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
+
+          {/* Talk to us */}
+          <div className="footer-reveal">
+            <h2 className={headClass}>CONTACT</h2>
+            <ul className="mt-3 space-y-3.5">
+              {CONTACTS.people.map((person) => (
+                <li key={person.phoneHref}>
+                  <span className="block text-[12.5px] text-dim">
+                    {person.name}
+                  </span>
+                  <a href={`tel:${person.phoneHref}`} className={linkClass}>
+                    {person.phone}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-4 space-y-2.5">
+              {CONTACTS.emails.map((email) => (
+                <li key={email}>
+                  <a href={`mailto:${email}`} className={linkClass}>
+                    {email}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Where we are */}
+          <div className="footer-reveal">
+            <h2 className={headClass}>VISIT</h2>
+            <address className="mt-3 text-[12.5px] not-italic leading-relaxed text-dim">
+              {CONTACTS.address.lines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+              <span className="block">
+                {CONTACTS.address.city}, {CONTACTS.address.state}-
+                {CONTACTS.address.postalCode}
+              </span>
+              <span className="block">{CONTACTS.address.country}</span>
+            </address>
+            <a
+              href={directionsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${linkClass} mt-3 inline-flex items-center gap-1`}
+            >
+              Get directions
+              <ArrowUpRight size={11} aria-hidden />
+            </a>
+          </div>
+
+          {/* Where to go */}
+          <div className="footer-reveal">
+            <nav aria-label="Footer">
+              <h2 className={headClass}>GO TO</h2>
+              <ul className="mt-3 space-y-2.5">
+                {NAV.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} className={linkClass}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <h2 className={`${headClass} mt-8`}>FOLLOW</h2>
+            <ul className="mt-3 space-y-2.5">
+              {SOCIAL_LINKS.map((social) => (
+                <li key={social.platform}>
+                  <a
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${linkClass} inline-flex items-center gap-1`}
+                  >
+                    {social.label}
+                    <span className="sr-only">(opens in a new tab)</span>
+                    <ArrowUpRight size={11} aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div className="footer-reveal relative mt-11 h-px w-full bg-line" aria-hidden>
+        <div
+          className="footer-reveal relative mt-11 h-px w-full bg-line"
+          aria-hidden
+        >
           <span className="footer-sweep absolute inset-0" />
         </div>
 
-        {/* Bottom */}
-        <div className="footer-reveal mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="footer-reveal mt-6">
           <p className="text-[11px] text-dim">
-            © 2026 Amardeep. All rights reserved.
+            © 2026 Amardeep Enterprise. All rights reserved.
           </p>
-          <div className="flex gap-6">
-            <a
-              href="#"
-              className="text-[11px] text-dim underline-offset-4 transition-colors hover:text-ink hover:underline"
-            >
-              Privacy Policy
-            </a>
-            <a
-              href="#"
-              className="text-[11px] text-dim underline-offset-4 transition-colors hover:text-ink hover:underline"
-            >
-              Terms of Sale
-            </a>
-          </div>
         </div>
       </div>
     </footer>

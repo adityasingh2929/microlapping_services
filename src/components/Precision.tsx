@@ -52,41 +52,8 @@ export default function Precision() {
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".prec-copy > *",
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.1,
-            stagger: 0.13,
-            ease: "power3.out",
-            scrollTrigger: { trigger: root.current, start: "top 74%" },
-          }
-        );
-        gsap.fromTo(
-          ".prec-visual",
-          { opacity: 0, y: 36 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.3,
-            ease: "power3.out",
-            scrollTrigger: { trigger: root.current, start: "top 68%" },
-          }
-        );
-        gsap.fromTo(
-          ".prec-row",
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.11,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".prec-list", start: "top 82%" },
-          }
-        );
+        // Kept: both are scrubbed, so they read the same scrolling either way,
+        // and neither touches an element the scene system writes to.
         gsap.to(".prec-img", {
           yPercent: -12,
           scale: 1.06,
@@ -149,14 +116,24 @@ export default function Precision() {
       ref={root}
       id="precision"
       aria-labelledby="precision-title"
-      className="relative bg-bg2"
+      data-scene
+      className="story-scene relative bg-bg2"
     >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-line"
       />
 
-      <div className="relative mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
+      <div aria-hidden data-scene-env className="story-scene__env">
+        <div data-scene-glow className="story-scene__glow" />
+      </div>
+
+      {/* STAGE — the whole composition moves as one. */}
+      <div
+        data-scene-stage
+        className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
+      >
         <div className="prec-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
             03 — PRECISION
@@ -200,29 +177,32 @@ export default function Precision() {
 
           {/* Reference figure */}
           <div className="prec-visual will-anim">
-            <div
-              className="relative overflow-hidden"
-              style={{ perspective: "1200px" }}
-            >
-              <div className="prec-tilt img-vignette relative aspect-[4/5] w-full will-anim sm:aspect-[3/2] lg:aspect-[4/5]">
-                <Image
-                  src="/images/precision-inspection.jpg"
-                  alt="A lapping plate being checked for flatness"
-                  fill
-                  sizes="(min-width: 1024px) 420px, 100vw"
-                  className="prec-img img-mono object-cover will-anim"
-                />
-                <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,18,18,0.15),rgba(18,18,18,0.5))]" />
-                <div
-                  className="prec-scan absolute inset-x-0 top-0 h-1/3"
-                  aria-hidden
-                />
+            {/* The figure is this scene's visual plane. */}
+            <div data-scene-plane="visual">
+              <div
+                className="relative overflow-hidden"
+                style={{ perspective: "1200px" }}
+              >
+                <div className="prec-tilt img-vignette relative aspect-[4/5] w-full will-anim sm:aspect-[3/2] lg:aspect-[4/5]">
+                  <Image
+                    src="/images/precision-inspection.jpg"
+                    alt="A lapping plate being checked for flatness"
+                    fill
+                    sizes="(min-width: 1024px) 420px, 100vw"
+                    className="prec-img img-mono object-cover will-anim"
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,18,18,0.15),rgba(18,18,18,0.5))]" />
+                  <div
+                    className="prec-scan absolute inset-x-0 top-0 h-1/3"
+                    aria-hidden
+                  />
+                </div>
               </div>
-            </div>
-            <div className="border-b border-line py-3.5">
-              <p className="mono-label text-[10.5px] tracking-[0.15em] text-dim">
-                FIG. 03 — CHECKING A SURFACE FOR FLATNESS
-              </p>
+              <div className="border-b border-line py-3.5">
+                <p className="mono-label text-[10.5px] tracking-[0.15em] text-dim">
+                  FIG. 03 — CHECKING A SURFACE FOR FLATNESS
+                </p>
+              </div>
             </div>
           </div>
         </div>

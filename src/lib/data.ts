@@ -213,12 +213,11 @@ export const RANGE_MACHINES: RangeMachine[] = [
   },
 ];
 
-export const PROOF_STATS = [
-  { value: "2002", label: "Founded" },
-  { value: "20+", label: "Export Countries" },
-  { value: "6", label: "Plate Sizes" },
-  { value: "100%", label: "Specified to Order" },
-];
+/* PROOF_STATS was removed in the quote/footer pass. Two of its four figures
+   ("2002 Founded", "20+ Export Countries") were unverified: the brochure does
+   not confirm a founding year, and REACH_COUNTRIES names ten export markets,
+   not twenty. It had no consumer left once the Quote proof rail was dropped.
+   Do not reinstate any of it without a source. */
 
 /* ==========================================================================
    BUSINESS CONTENT DATA FOUNDATION

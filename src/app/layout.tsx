@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import SmoothScroll from "@/components/SmoothScroll";
 import Atmosphere from "@/components/Atmosphere";
+import StoryScroll from "@/components/StoryScroll";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,6 +25,8 @@ export default function RootLayout({
           Skip to content
         </a>
         <SmoothScroll>{children}</SmoothScroll>
+        {/* Drives the story scenes in sections 03-09. */}
+        <StoryScroll />
         <Atmosphere />
       </body>
     </html>

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Play } from "lucide-react";
-import { gsap } from "@/lib/gsap";
 import { COMPANY_FACTS, CONTACTS, VIDEO } from "@/lib/data";
 
 /**
@@ -34,62 +33,24 @@ const INTRO =
   "We make lapping, fine grinding and polishing machines in Ahmedabad, India. We also make the plates, rings, fixtures, materials and measuring tools that go with them — and we export them.";
 
 export default function Company() {
-  const root = useRef<HTMLElement>(null);
   const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".co-copy > *",
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.1,
-            stagger: 0.13,
-            ease: "power3.out",
-            scrollTrigger: { trigger: root.current, start: "top 74%" },
-          }
-        );
-        gsap.fromTo(
-          ".co-video",
-          { opacity: 0, y: 32 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.2,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".co-body", start: "top 82%" },
-          }
-        );
-        gsap.fromTo(
-          ".co-aside > *",
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.12,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".co-body", start: "top 80%" },
-          }
-        );
-      }, root);
-      return () => ctx.revert();
-    });
-    return () => mm.revert();
-  }, []);
 
   return (
     <section
-      ref={root}
       id="company"
+      data-scene
       aria-labelledby="company-title"
-      className="border-t border-line bg-bg2"
+      className="story-scene border-t border-line bg-bg2"
     >
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
+      <div aria-hidden data-scene-env className="story-scene__env">
+        <div data-scene-glow className="story-scene__glow" />
+      </div>
+      {/* STAGE — the whole composition moves as one. */}
+      <div
+        data-scene-stage
+        className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
+      >
         <div className="co-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
             07 — COMPANY
@@ -108,47 +69,50 @@ export default function Company() {
         <div className="co-body mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
           {/* Video. Facade first — the YouTube player is only loaded on click. */}
           <div className="co-video">
-            <div className="relative aspect-video w-full overflow-hidden border border-line bg-bg">
-              {playing ? (
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${VIDEO.youtubeId}?autoplay=1&rel=0`}
-                  title={`${COMPANY_FACTS.name} — machines in operation`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full"
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setPlaying(true)}
-                  aria-label={`Play video: ${COMPANY_FACTS.name} machines in operation`}
-                  className="group absolute inset-0 h-full w-full cursor-pointer"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`https://i.ytimg.com/vi/${VIDEO.youtubeId}/hqdefault.jpg`}
-                    alt=""
-                    loading="lazy"
-                    className="img-mono absolute inset-0 h-full w-full scale-[1.35] object-cover opacity-70 transition-opacity duration-500 group-hover:opacity-90 motion-reduce:transition-none"
+            {/* The film is this scene's visual plane. */}
+            <div data-scene-plane="visual">
+              <div className="relative aspect-video w-full overflow-hidden border border-line bg-bg">
+                {playing ? (
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${VIDEO.youtubeId}?autoplay=1&rel=0`}
+                    title={`${COMPANY_FACTS.name} — machines in operation`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full"
                   />
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-bg/85 via-bg/25 to-transparent"
-                  />
-                  <span className="absolute bottom-5 left-5 flex items-center gap-3 text-ink">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/40 bg-bg/60 transition-colors duration-300 group-hover:border-amber group-hover:text-amber motion-reduce:transition-none">
-                      <Play size={15} aria-hidden fill="currentColor" />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPlaying(true)}
+                    aria-label={`Play video: ${COMPANY_FACTS.name} machines in operation`}
+                    className="group absolute inset-0 h-full w-full cursor-pointer"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`https://i.ytimg.com/vi/${VIDEO.youtubeId}/hqdefault.jpg`}
+                      alt=""
+                      loading="lazy"
+                      className="img-mono absolute inset-0 h-full w-full scale-[1.35] object-cover opacity-70 transition-opacity duration-500 group-hover:opacity-90 motion-reduce:transition-none"
+                    />
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 bg-gradient-to-t from-bg/85 via-bg/25 to-transparent"
+                    />
+                    <span className="absolute bottom-5 left-5 flex items-center gap-3 text-ink">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/40 bg-bg/60 transition-colors duration-300 group-hover:border-amber group-hover:text-amber motion-reduce:transition-none">
+                        <Play size={15} aria-hidden fill="currentColor" />
+                      </span>
+                      <span className="mono-label text-[10px] tracking-[0.15em]">
+                        Watch the machines running
+                      </span>
                     </span>
-                    <span className="mono-label text-[10px] tracking-[0.15em]">
-                      Watch the machines running
-                    </span>
-                  </span>
-                </button>
-              )}
+                  </button>
+                )}
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-dim">
+                A short film of our machines at work. Plays on YouTube.
+              </p>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-dim">
-              A short film of our machines at work. Plays on YouTube.
-            </p>
           </div>
 
           <div className="co-aside">

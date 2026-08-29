@@ -43,50 +43,22 @@ export default function Process() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".proc-copy > *",
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.1,
-            stagger: 0.13,
-            ease: "power3.out",
-            scrollTrigger: { trigger: root.current, start: "top 74%" },
-          }
-        );
-        // The amber rail draws itself along the path, left to right.
+        // Kept, but scrubbed rather than played once: the rail draws itself as
+        // the path rises through the viewport and undraws on the way back up,
+        // so it is a function of scroll position like everything else. It is a
+        // decorative hairline the scene system never writes to.
         gsap.fromTo(
           ".proc-rail",
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.6,
-            ease: "power2.out",
-            scrollTrigger: { trigger: ".proc-list", start: "top 84%" },
-          }
-        );
-        gsap.fromTo(
-          ".proc-step",
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.85,
-            stagger: 0.11,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".proc-list", start: "top 84%" },
-          }
-        );
-        gsap.fromTo(
-          ".proc-outro",
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".proc-outro", start: "top 92%" },
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".proc-list",
+              start: "top 88%",
+              end: "top 52%",
+              scrub: 0.8,
+            },
           }
         );
       }, root);
@@ -99,10 +71,19 @@ export default function Process() {
     <section
       ref={root}
       id="process"
+      data-scene
       aria-labelledby="process-title"
-      className="border-t border-line bg-bg"
+      className="story-scene border-t border-line bg-bg"
     >
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
+      <div aria-hidden data-scene-env className="story-scene__env">
+        <div data-scene-glow className="story-scene__glow" />
+      </div>
+      {/* STAGE — no image here; the drawn rail is the only depth cue. */}
+      <div
+        data-scene-stage
+        className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
+      >
         <div className="proc-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
             06 — ENGINEERING &amp; QUALITY

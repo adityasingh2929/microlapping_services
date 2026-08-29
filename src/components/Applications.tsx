@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Plus } from "lucide-react";
-import { gsap } from "@/lib/gsap";
 import {
   APPLICATIONS_CATCH_ALL,
   APPLICATION_GROUPS,
@@ -54,62 +53,24 @@ const PLAIN: Record<ApplicationGroupId, string> = {
 };
 
 export default function Applications() {
-  const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<ApplicationGroupId | null>(null);
-
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".app-copy > *",
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.1,
-            stagger: 0.13,
-            ease: "power3.out",
-            scrollTrigger: { trigger: root.current, start: "top 74%" },
-          }
-        );
-        gsap.fromTo(
-          ".app-row",
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.12,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".app-list", start: "top 82%" },
-          }
-        );
-        gsap.fromTo(
-          ".app-outro",
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".app-outro", start: "top 92%" },
-          }
-        );
-      }, root);
-      return () => ctx.revert();
-    });
-    return () => mm.revert();
-  }, []);
 
   return (
     <section
-      ref={root}
       id="applications"
+      data-scene
       aria-labelledby="applications-title"
-      className="border-t border-line bg-bg2"
+      className="story-scene border-t border-line bg-bg2"
     >
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
+      <div aria-hidden data-scene-env className="story-scene__env">
+        <div data-scene-glow className="story-scene__glow" />
+      </div>
+      {/* STAGE — no image here, so the scene stays a single plane. */}
+      <div
+        data-scene-stage
+        className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
+      >
         <div className="app-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
             05 — APPLICATIONS

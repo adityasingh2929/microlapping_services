@@ -71,53 +71,24 @@ export default function Reach() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".reach-copy > *",
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1.1,
-            stagger: 0.13,
-            ease: "power3.out",
-            scrollTrigger: { trigger: root.current, start: "top 74%" },
-          }
-        );
-        gsap.fromTo(
-          ".reach-place > *",
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.1,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".reach-place", start: "top 86%" },
-          }
-        );
-        gsap.fromTo(
-          ".reach-world > *",
-          { opacity: 0, y: 20 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1,
-            stagger: 0.12,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".reach-world", start: "top 84%" },
-          }
-        );
-        // The destinations settle in after the map itself is there.
+        // Kept, but scrubbed rather than played once: the destinations plot
+        // themselves onto the map as it rises and unplot on the way back up, so
+        // they are a function of scroll position like everything else. They are
+        // SVG marks inside the map, never an element the scene system writes to.
         gsap.fromTo(
           ".wm-marker",
           { opacity: 0, scale: 0.4, transformOrigin: "center" },
           {
             opacity: 1,
             scale: 1,
-            duration: 0.6,
-            stagger: 0.07,
-            ease: "back.out(2)",
-            scrollTrigger: { trigger: ".reach-world", start: "top 78%" },
+            ease: "none",
+            stagger: 0.35,
+            scrollTrigger: {
+              trigger: ".reach-world",
+              start: "top 84%",
+              end: "top 46%",
+              scrub: 0.9,
+            },
           }
         );
       }, root);
@@ -130,10 +101,19 @@ export default function Reach() {
     <section
       ref={root}
       id="reach"
+      data-scene
       aria-labelledby="reach-title"
-      className="border-t border-line bg-bg"
+      className="story-scene border-t border-line bg-bg"
     >
-      <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
+      <div aria-hidden data-scene-env className="story-scene__env">
+        <div data-scene-glow className="story-scene__glow" />
+      </div>
+      {/* STAGE — the whole composition moves as one. */}
+      <div
+        data-scene-stage
+        className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
+      >
         <div className="reach-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
             08 — WHERE WE ARE
@@ -189,7 +169,11 @@ export default function Reach() {
           </p>
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
-            <div className="border border-line bg-bg2/40 p-3 sm:p-6">
+            {/* The map is this scene's visual plane. */}
+            <div
+              data-scene-plane="visual"
+              className="border border-line bg-bg2/40 p-3 sm:p-6"
+            >
               <WorldMap
                 markers={markers}
                 label={`World map. ${HOME_COUNTRY.name} is marked as the home country, alongside ${REACH_COUNTRIES.map(

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
-import { PROOF_STATS } from "@/lib/data";
 
 const FIELDS = [
   { id: "name", label: "Full Name", type: "text", autoComplete: "name" },
@@ -19,6 +18,11 @@ const FIELDS = [
  * section, which silently broke this field's label association. The submitted
  * `name` attributes are deliberately NOT namespaced, so the payload keys are
  * unchanged.
+ *
+ * The PROOF_STATS rail that used to close this section is gone. Two of its four
+ * figures ("2002 Founded", "20+ Export Countries") were unverified, and trust is
+ * now carried by sections 06-09 instead. It was removed rather than restated
+ * with different numbers — no statistics replaced it.
  */
 const fieldDomId = (id: string) => `quote-${id}`;
 
@@ -81,18 +85,6 @@ export default function Quote() {
             scrollTrigger: { trigger: root.current, start: "top 60%" },
           }
         );
-        gsap.fromTo(
-          ".proof-stat",
-          { opacity: 0, y: 22 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 1,
-            stagger: 0.14,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".proof-rail", start: "top 88%" },
-          }
-        );
         gsap.to(".quote-copy, .quote-form", {
           y: -38,
           opacity: 0.2,
@@ -126,7 +118,7 @@ export default function Quote() {
   }, []);
 
   return (
-    <section ref={root} id="quote" aria-label="Request a quote" className="relative">
+    <section ref={root} id="quote" aria-labelledby="quote-title" className="relative">
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 will-anim">
           <Image
@@ -155,17 +147,19 @@ export default function Quote() {
           {/* Copy */}
           <div className="quote-copy max-w-[420px]">
             <p className="mono-label text-xs tracking-[0.2em] text-amber">
-              04 — START THE CONVERSATION
+              10 — REQUEST A QUOTE
             </p>
-            <h2 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-0.01em] md:text-[42px]">
-              LET&apos;S BUILD
+            <h2
+              id="quote-title"
+              className="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-0.01em] md:text-[42px]"
+            >
+              TELL US
               <br />
-              YOUR LINE.
+              WHAT YOU NEED.
             </h2>
             <p className="mt-5 text-sm leading-relaxed text-dim">
-              Share the part and the process. Our engineers will configure the
-              right machine around it — plate size, pressure system and
-              controls included.
+              Tell us about the part you want to finish, and what it is made
+              from. We will come back to you.
             </p>
           </div>
 
@@ -181,7 +175,7 @@ export default function Quote() {
               Request a Quote
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-card-dim">
-              Technical enquiry — answered by an engineer, not a sales script.
+              A few details are enough to start.
             </p>
 
             <div className="mt-6 grid gap-x-7 gap-y-5 sm:grid-cols-2">
@@ -291,27 +285,11 @@ export default function Quote() {
             </div>
             {submitted && (
               <p role="status" className="mt-3 text-right text-[11px] text-card-dim">
-                Thank you — an engineer will respond shortly.
+                Thank you — we have your request.
               </p>
             )}
           </form>
         </div>
-      </div>
-
-      {/* Proof rail */}
-      <div className="proof-rail border-y border-line bg-[rgba(18,18,18,0.95)]">
-        <dl className="mx-auto grid max-w-[1440px] grid-cols-2 gap-y-8 px-5 py-8 md:px-16 lg:grid-cols-4">
-          {PROOF_STATS.map((s) => (
-            <div key={s.label} className="proof-stat">
-              <dd className="text-[26px] font-semibold leading-none text-ink">
-                {s.value}
-              </dd>
-              <dt className="mono-label mt-1.5 text-[10px] tracking-[0.2em] text-dim">
-                {s.label}
-              </dt>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );

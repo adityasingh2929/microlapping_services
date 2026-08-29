@@ -179,6 +179,73 @@ button svg,
   }
 }
 
+/* ---------- Story scenes (sections 03-09) ---------- */
+
+/*
+ * A scene is an ordinary section that has been given a little extra scroll
+ * distance and a sticky decorative backdrop. Layout is unchanged: the copy
+ * still flows normally, so a long section is still read by scrolling through
+ * it rather than being trapped in a 100vh box.
+ *
+ * StoryScroll.tsx writes transform/opacity onto __env, __glow, __stage and the
+ * marked planes. Nothing here presumes it: with scripting off, or under
+ * reduced motion, this is a plain section with a soft glow behind it.
+ */
+.story-scene {
+  position: relative;
+  isolation: isolate;
+  /* The transition lead-in and lead-out. Enough room for one scene to give way
+     to the next without the page feeling padded with empty space. */
+  padding-block: 3vh;
+}
+
+@media (min-width: 1024px) {
+  .story-scene {
+    padding-block: 6vh;
+  }
+}
+
+/*
+ * Sticky, so the backdrop holds the viewport for as long as the scene is being
+ * read — this is what makes a scene feel like a stage rather than a passing
+ * band of page. The negative margin means it occupies no layout height, so the
+ * stage still starts at the top of the section.
+ */
+.story-scene__env {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.story-scene__glow {
+  position: absolute;
+  inset: -22% -12%;
+  background:
+    radial-gradient(58% 44% at 22% 16%, rgba(217, 138, 61, 0.055), transparent 70%),
+    radial-gradient(66% 48% at 82% 88%, rgba(242, 240, 236, 0.028), transparent 72%);
+  mix-blend-mode: screen;
+}
+
+.story-scene__stage {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-scene {
+    padding-block: 0;
+  }
+
+  /* No sticky behaviour of any kind beyond normal document layout. */
+  .story-scene__env {
+    display: none;
+  }
+}
+
 /* ---------- Ambient atmosphere (fixed page layer) ---------- */
 
 .tech-grid {
