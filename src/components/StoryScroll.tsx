@@ -20,12 +20,14 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
  *     plain CSS class and is never touched, so nothing legible depends on this
  *     layer.
  *   STAGE — `[data-scene-stage]`. The whole composition: heading, body, lists,
- *     visual. One transform for the entire scene, so the parts of a scene can
- *     never drift apart from one another.
+ *     visual. It settles into the viewport as one deliberate composition, then
+ *     recedes as one. The stage is always the primary movement, so text never
+ *     breaks free from the visual it explains.
  *   PLANES — `[data-scene-plane]`. A scene's primary visual (figure, film,
- *     map), given a slightly faster rate than the page so it moves against the
- *     copy beside it. `visual` is the normal rate; `fore` is half again as
- *     strong. Planes are marked only where a section genuinely has one.
+ *     map). It counter-drifts by only a fraction of the stage travel, making
+ *     the visual feel anchored as the surrounding composition settles. `fore`
+ *     carries a little more of that depth than `visual`. Planes are marked only
+ *     where a section genuinely has one.
  *
  * ── Position, not history ──────────────────────────────────────────────────
  *
@@ -82,46 +84,57 @@ type Tuning = {
   planeRate: number;
   /** Plane: the most parallax a plane may ever accumulate, in px. */
   planeAmp: number;
+  /** Plane: local counter-motion against the stage at the far edge, in px. */
+  planeCounter: number;
+  /** Plane: a small lift that keeps the visual present as the stage recedes. */
+  planeScaleLift: number;
 };
 
 /**
- * Desktop carries the effect. Touch sizes keep just enough to feel dimensional
- * — mobile in particular stays under 15px of scene travel, so a scene change
- * can never read as the page fighting a finger.
+ * Desktop gives every scene a distinct settle → hold → recede rhythm. The
+ * visual plane only counters a small portion of that motion; it is depth, not
+ * a second entrance animation. Touch sizes keep just enough of the relationship
+ * to feel dimensional — mobile stays stable under a finger.
  */
 const TUNING: Tuning[] = [
   {
     query: "(min-width: 1024px)",
-    enterY: 44,
-    exitY: -30,
-    scaleFloor: 0.985,
-    opacityFloor: 0.9,
-    envDrift: 46,
-    envFade: 0.4,
-    planeRate: 0.05,
-    planeAmp: 26,
+    enterY: 72,
+    exitY: -52,
+    scaleFloor: 0.978,
+    opacityFloor: 0.86,
+    envDrift: 52,
+    envFade: 0.34,
+    planeRate: 0.035,
+    planeAmp: 16,
+    planeCounter: 24,
+    planeScaleLift: 0.012,
   },
   {
     query: "(min-width: 640px) and (max-width: 1023.98px)",
-    enterY: 26,
-    exitY: -18,
-    scaleFloor: 0.991,
-    opacityFloor: 0.93,
-    envDrift: 30,
-    envFade: 0.32,
-    planeRate: 0.035,
-    planeAmp: 15,
+    enterY: 38,
+    exitY: -28,
+    scaleFloor: 0.986,
+    opacityFloor: 0.9,
+    envDrift: 34,
+    envFade: 0.28,
+    planeRate: 0.025,
+    planeAmp: 9,
+    planeCounter: 13,
+    planeScaleLift: 0.007,
   },
   {
     query: "(max-width: 639.98px)",
-    enterY: 14,
-    exitY: -9,
-    scaleFloor: 0.996,
-    opacityFloor: 0.96,
-    envDrift: 16,
-    envFade: 0.22,
-    planeRate: 0.02,
-    planeAmp: 7,
+    enterY: 18,
+    exitY: -13,
+    scaleFloor: 0.993,
+    opacityFloor: 0.94,
+    envDrift: 18,
+    envFade: 0.2,
+    planeRate: 0.015,
+    planeAmp: 4,
+    planeCounter: 6,
+    planeScaleLift: 0.003,
   },
 ];
 
@@ -154,6 +167,8 @@ export default function StoryScroll() {
           envFade,
           planeRate,
           planeAmp,
+          planeCounter,
+          planeScaleLift,
         } = tuning;
 
         const scenes = gsap.utils
@@ -170,6 +185,7 @@ export default function StoryScroll() {
               planes,
               /** Doubles as the record of what is written on each plane. */
               planeOffset: new Float64Array(planes.length),
+              planeScale: new Float64Array(planes.length),
               factor: planes.map((el) =>
                 el.dataset.scenePlane === "fore" ? FORE_FACTOR : 1
               ),
@@ -213,10 +229,13 @@ export default function StoryScroll() {
             const exit = smooth(
               clamp01((EXIT_START * height - rect.bottom) / (height * EXIT_SPAN))
             );
-            // How far the scene is from holding the stage, either side of rest.
-            const away = Math.min(1 - enter + exit, 1);
+            // How far the scene is from its stable centre, either side of rest.
+            // The phases do not overlap for normal section lengths, but max()
+            // keeps a short section calm if they happen to meet.
+            const arrival = 1 - enter;
+            const away = Math.max(arrival, exit);
 
-            scene.stageY = (1 - enter) * enterY + exit * exitY;
+            scene.stageY = arrival * enterY + exit * exitY;
             scene.stageScale = 1 - (1 - scaleFloor) * away;
             scene.stageOpacity = 1 - (1 - opacityFloor) * away;
 
@@ -244,8 +263,15 @@ export default function StoryScroll() {
               const amp = planeAmp * factor;
               // Constant-rate parallax near the centre, easing onto a hard
               // ceiling further out so a tall plane never drifts absurdly far.
-              scene.planeOffset[i] =
+              const parallax =
                 -amp * Math.tanh((planeRate * factor * travelled) / amp);
+              // The visual counters part of the stage's settle/recede travel.
+              // Its total movement on screen remains smaller than the stage's,
+              // so it reads as an anchored focal point rather than detached UI.
+              const counter =
+                (-arrival * planeCounter + exit * planeCounter * 0.7) * factor;
+              scene.planeOffset[i] = parallax + counter;
+              scene.planeScale[i] = 1 + away * planeScaleLift * factor;
             }
           }
 
@@ -278,10 +304,13 @@ export default function StoryScroll() {
 
             for (let i = 0; i < scene.planes.length; i++) {
               const offset = scene.planeOffset[i];
+              const scale = scene.planeScale[i];
               scene.planes[i].style.transform =
-                Math.abs(offset) < REST
+                Math.abs(offset) < REST && Math.abs(scale - 1) < 0.0005
                   ? ""
-                  : `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+                  : `translate3d(0, ${offset.toFixed(2)}px, 0) scale(${scale.toFixed(
+                      4
+                    )})`;
             }
           }
         };

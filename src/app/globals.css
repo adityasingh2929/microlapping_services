@@ -217,6 +217,7 @@ button svg,
 .story-scene {
   position: relative;
   isolation: isolate;
+  overflow: clip;
   /* The transition lead-in and lead-out. Enough room for one scene to give way
      to the next without the page feeling padded with empty space. */
   padding-block: 3vh;
@@ -256,6 +257,19 @@ button svg,
 .story-scene__stage {
   position: relative;
   z-index: 1;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+/*
+ * A marked plane is the scene's visual centre, not an independently animated
+ * card. StoryScroll only ever applies a small counter-drift and scale here;
+ * keeping it composited prevents that relationship from making scrolling feel
+ * heavy while the stage remains the dominant composition.
+ */
+[data-scene-plane] {
+  transform-origin: center center;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -743,4 +757,3 @@ a.nav-cta:active {
   color: #e0894a;
   word-break: break-all;
 }
-
