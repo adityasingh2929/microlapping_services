@@ -170,8 +170,8 @@ export const RANGE_MACHINES: RangeMachine[] = [
   {
     index: "01",
     name: "Single Side Lapping Machine",
-    desc: "One plate, one pressure system — the workhorse for flatness-critical components.",
-    meta: "PLATE Ø 300–1200 MM · CAST IRON",
+    desc: "A single-plate machine for lapping and polishing flat surfaces.",
+    meta: "SINGLE PLATE · LAPPING / POLISHING",
     image: "/images/machine-single-side.jpg",
     model: "/models/single_side_lapping_machine.glb",
     hiddenNodes: ["STUDIO_FLOOR", "STUDIO_FLOOR_mesh", "MAT_STUDIO_FLOOR"],
@@ -179,16 +179,16 @@ export const RANGE_MACHINES: RangeMachine[] = [
   {
     index: "02",
     name: "Tabletop Lapping Machine",
-    desc: "Compact bench platform for toolrooms, laboratories and short production runs.",
-    meta: "PLATE Ø 200–400 MM · BENCH MOUNT",
+    desc: "A tabletop machine for lapping and polishing component surfaces.",
+    meta: "TABLETOP · LAPPING / POLISHING",
     image: "/images/machine-tabletop.jpg",
     model: "/models/tabletop_lapping_machine_v2.glb",
   },
   {
     index: "03",
     name: "Flat Lapping Machine",
-    desc: "Continuous flat finishing for seal faces, gauges and precision flats.",
-    meta: "OPEN FLAT · CONTINUOUS DUTY",
+    desc: "Flat-surface lapping using loose abrasive at low speed.",
+    meta: "FLAT SURFACE LAPPING",
     image: "/images/machine-flat.jpg",
     model: "/models/flat_lapping_machine.glb",
     hiddenNodes: ["FLM_StudioFloor", "FLM_MAT_STUDIO_FLOOR"],
@@ -196,8 +196,8 @@ export const RANGE_MACHINES: RangeMachine[] = [
   {
     index: "04",
     name: "Double Sided Lapping Machine",
-    desc: "Both faces finished simultaneously for parallelism-critical parts.",
-    meta: "TWIN PLATE · PARALLELISM ≤ 2 µM",
+    desc: "Laps and polishes both sides of metal or non-metal components.",
+    meta: "DOUBLE-SIDED · LAPPING / POLISHING",
     image: "/images/machine-double-sided.png",
     model: "/models/double_sided_lapping_machine.glb",
     hiddenNodes: ["DSL_StudioFloor", "DSL_StudioFloor_mesh", "DSL_MAT_STUDIO_BG"],
@@ -205,19 +205,18 @@ export const RANGE_MACHINES: RangeMachine[] = [
   {
     index: "05",
     name: "Pneumatic Lapping Machine",
-    desc: "Pneumatic pressure control and PLC cycles for repeatable, unattended runs.",
-    meta: "PLATE Ø 600 MM · PNEUMATIC PRESSURE CONTROL · PLC CYCLES",
+    desc: "A pneumatic lapping machine for producing finished surfaces.",
+    meta: "PNEUMATIC LAPPING MACHINE",
     image: "/images/machine-pneumatic.jpg",
     model: "/models/pneumatic_lift_lapping_machine.glb",
-    tag: "PN SERIES — FLAGSHIP PLATFORM",
   },
 ];
 
-/* PROOF_STATS was removed in the quote/footer pass. Two of its four figures
-   ("2002 Founded", "20+ Export Countries") were unverified: the brochure does
-   not confirm a founding year, and REACH_COUNTRIES names ten export markets,
-   not twenty. It had no consumer left once the Quote proof rail was dropped.
-   Do not reinstate any of it without a source. */
+/* PROOF_STATS was removed in the quote/footer pass. The official About Us page
+   now supports 2002, but the old "20+ Export Countries" figure remains
+   unsupported: the verified source names ten international markets. The rail
+   had no consumer once the Quote proof rail was dropped. Do not reinstate the
+   unsupported count. */
 
 /* ==========================================================================
    BUSINESS CONTENT DATA FOUNDATION
@@ -225,8 +224,9 @@ export const RANGE_MACHINES: RangeMachine[] = [
    Structured content for sections 03-11 of the site journey.
 
    SOURCING RULE: every string below is either (a) supplied directly by the
-   company for the new site, or (b) taken from the printed AMARDEEP ENTERPRISE
-   / "Micro" Lapping Machines brochure (2 pages, see BROCHURE below). Nothing
+   company for the new site, (b) taken from the printed AMARDEEP ENTERPRISE /
+   "Micro" Lapping Machines brochure (2 pages, see BROCHURE below), or (c)
+   verified against the official Amardeep website. Nothing
    here asserts a tolerance, statistic, certification, customer, award or date
    that neither source supports. Remaining gaps are marked CONTENT GAP.
    ========================================================================== */
@@ -261,7 +261,6 @@ export const PRECISION_OUTCOMES: PrecisionOutcome[] = [
     description:
       "A face lapped flat across its whole area, not just at its high points.",
     points: [
-      "Cast iron lap plate carries the abrasive across the full workpiece face.",
       "Conditioning rings keep the plate true as it wears.",
       "Verified with optical flats under monochromatic light.",
     ],
@@ -273,7 +272,6 @@ export const PRECISION_OUTCOMES: PrecisionOutcome[] = [
       "Both faces of a component held true to one another across the part.",
     points: [
       "Double sided lapping finishes both faces in the same cycle.",
-      "Double sided fine grinding applies the same principle at higher stock removal.",
     ],
   },
   {
@@ -281,10 +279,6 @@ export const PRECISION_OUTCOMES: PrecisionOutcome[] = [
     label: "Thickness Control",
     description:
       "Stock removed evenly so finished parts arrive at a consistent thickness.",
-    points: [
-      "Workpieces run inside conditioning rings and fixtures that hold position.",
-      "Plate speed and applied pressure govern the rate of removal.",
-    ],
   },
   {
     id: "surface-finish",
@@ -292,7 +286,6 @@ export const PRECISION_OUTCOMES: PrecisionOutcome[] = [
     description:
       "The finish left on the face, from lapped matte through to polished.",
     points: [
-      "Abrasive selection - lapping paste, diamond paste, slurry or powder - sets the finish.",
       "Polishing machines carry the same part through to a finer finish.",
     ],
   },
@@ -302,7 +295,6 @@ export const PRECISION_OUTCOMES: PrecisionOutcome[] = [
     description:
       "The same result on the first part and the last part of the batch.",
     points: [
-      "Pneumatic pressure control and PLC cycles hold process settings run to run.",
       "Fixed plate speed steps rather than free-running adjustment.",
       "In-house calibration and testing before dispatch.",
     ],
@@ -357,7 +349,7 @@ export const SOLUTION_GROUPS: SolutionGroup[] = [
     description:
       "The tooling that holds the workpiece and conditions the plate.",
     items: [
-      { name: "Lapping plates", note: "Cast iron." },
+      { name: "Lapping plates" },
       { name: "Conditioning rings" },
       { name: "Fixtures" },
       { name: "Lapping machine parts" },
@@ -408,10 +400,6 @@ export interface ApplicationGroup {
   index: string;
   title: string;
   description: string;
-  /** Components and parts finished on Amardeep machines. */
-  components: string[];
-  /** Materials, listed only where the industry itself defines them. */
-  materials: string[];
   /**
    * The brochure's own sector wording that this group covers, verbatim. These
    * are the only application terms the company has actually published.
@@ -427,73 +415,44 @@ export interface ApplicationGroup {
  *    Flat Surface Lapping & Polishing Applications."
  *
  * Those eight terms are carried verbatim in `sourceSectors` and are the
- * verified content. `components` below is an editorial grouping for the site
- * and is NOT brochure-verbatim - the brochure's parts grid is photographic and
- * uncaptioned, so no part names could be read off it. Confirm `components`
- * with the company before publishing.
+ * verified content. Earlier editorial component/material lists were removed:
+ * the brochure's parts grid is photographic and uncaptioned, so those objects
+ * cannot safely be identified or assigned to an application sector.
  */
 export const APPLICATION_GROUPS: ApplicationGroup[] = [
   {
     id: "automotive",
     index: "01",
-    title: "Automotive",
-    description:
-      "Mating and sealing faces on engine, transmission and fuel-system parts.",
-    components: [
-      "Engine components",
-      "Transmission components",
-      "Fuel injection components",
-    ],
-    materials: [],
+    title: "Automobile",
+    description: "Automobile lapping applications.",
     sourceSectors: ["Automobile"],
   },
   {
     id: "seals-valves-hydraulics",
     index: "02",
-    title: "Seals / Valves / Hydraulics",
-    description:
-      "Faces that have to seal - where flatness is the function, not a finish.",
-    components: [
-      "Mechanical seal faces",
-      "Valve plates and seats",
-      "Pump components",
-    ],
-    materials: [],
-    // "Hydraulics" appears in the section title but not in the brochure.
+    title: "Pumps / Valves / Mechanical Seals",
+    description: "Lapping applications for pumps, valves and mechanical seals.",
     sourceSectors: ["Pumps & Valves", "Mechanical Seals"],
   },
   {
     id: "precision-engineering",
     index: "03",
-    title: "Precision Engineering",
-    description:
-      "Toolroom, gauging and general precision work taken to a controlled face.",
-    components: [
-      "Gauges and gauge blocks",
-      "Tooling and toolroom components",
-      "Precision machined components",
-    ],
-    materials: [],
+    title: "General Engineering / Tools & Gauges",
+    description: "General engineering, tools and gauges.",
     sourceSectors: ["Gen. Engg.", "Tools & Gauges"],
   },
   {
     id: "ceramics-semiconductor",
     index: "04",
     title: "Ceramics / Semiconductor",
-    description:
-      "Hard and brittle materials taken flat without breaking the edge.",
-    components: ["Ceramic components", "Substrates", "Wafers"],
-    materials: ["Ceramics", "Silicon"],
+    description: "Ceramics and semiconductor lapping applications.",
     sourceSectors: ["Ceramics", "Semiconductor"],
   },
   {
     id: "optics-glass-quartz",
     index: "05",
     title: "Optics / Glass / Quartz",
-    description: "Optical faces lapped and polished to a specified finish.",
-    components: ["Optical components", "Optical flats", "Windows and blanks"],
-    // "Sapphire" is not in the brochure and was removed.
-    materials: ["Glass", "Quartz"],
+    description: "Glass, optics and quartz lapping and polishing applications.",
     sourceSectors: ["Glass, Optics & Quartz"],
   },
 ];
@@ -518,8 +477,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     index: "01",
     id: "design",
     title: "Design",
-    description:
-      "Machines are engineered and designed in-house, including customisation to a customer's component and process.",
+    description: "Engineering design is handled in-house.",
   },
   {
     index: "02",
@@ -532,29 +490,26 @@ export const PROCESS_STEPS: ProcessStep[] = [
     index: "03",
     id: "quality-control",
     title: "Quality Control",
-    description:
-      "Each machine is checked in-house against its specification before it moves on.",
+    description: "Machines are quality checked before dispatch.",
   },
   {
     index: "04",
     id: "calibration",
     title: "Calibration",
-    description:
-      "Machines and measuring equipment are calibrated in-house using optical flats, monochromatic light and flatness gauges.",
+    description: "Calibration facilities are maintained in-house.",
   },
   {
     index: "05",
     id: "testing",
     title: "Testing",
-    description:
-      "Machines are run and trial-lapped before dispatch to confirm they perform as specified.",
+    description: "Machines are tested before dispatch.",
   },
   {
     index: "06",
     id: "training",
     title: "Training",
     description:
-      "Operator and process training is provided so the machine delivers the same result in the customer's plant.",
+      "Employee training and development supports familiarity with new technology.",
   },
 ];
 
@@ -597,24 +552,18 @@ export const COMPANY_CAPABILITIES: CompanyCapability[] = [
   {
     id: "calibration",
     label: "Calibration",
-    description:
-      "In-house calibration using optical flats and flatness gauges.",
+    description: "In-house calibration facilities.",
   },
   {
     id: "testing",
     label: "Testing",
-    description: "Machines run and trial-lapped before dispatch.",
+    description: "Machines tested before dispatch.",
   },
   {
     id: "training",
     label: "Training",
-    description: "Operator and process training for the customer's team.",
-  },
-  {
-    id: "customisation-support",
-    label: "Customisation & Support",
     description:
-      "Machines specified to the customer's component, with after-sales support and spares.",
+      "Employee training and development around current technology.",
   },
 ];
 

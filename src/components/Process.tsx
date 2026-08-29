@@ -17,23 +17,19 @@ import { PROCESS_STEPS } from "@/lib/data";
  * stays checkable. Nothing here adds a capability the data does not state.
  */
 const PLAIN: Record<string, string> = {
-  // "Machines are engineered and designed in-house, including customisation to
-  //  a customer's component and process."
-  design: "We design every machine ourselves, and we can change it to suit your part.",
+  // "Engineering design is handled in-house."
+  design: "Design is handled under our own roof.",
   // "Machines, lapping plates, conditioning rings and fixtures are manufactured
   //  at the Ahmedabad works."
   manufacturing: "We make the machines and their tooling at our own works.",
-  // "Each machine is checked in-house against its specification before it moves on."
-  "quality-control": "We check every machine against what it is meant to do.",
-  // "Machines and measuring equipment are calibrated in-house using optical
-  //  flats, monochromatic light and flatness gauges."
-  calibration: "We make sure our machines and measuring tools read true.",
-  // "Machines are run and trial-lapped before dispatch to confirm they perform
-  //  as specified."
-  testing: "We run the machine and lap real parts on it before it leaves.",
-  // "Operator and process training is provided so the machine delivers the same
-  //  result in the customer's plant."
-  training: "We show your team how to use it, so you get the same result.",
+  // "Machines are quality checked before dispatch."
+  "quality-control": "We check machines before dispatch.",
+  // "Calibration facilities are maintained in-house."
+  calibration: "Calibration is handled in-house.",
+  // "Machines are tested before dispatch."
+  testing: "Machines are tested before dispatch.",
+  // "Employee training and development supports familiarity with new technology."
+  training: "We train our own team as technology changes.",
 };
 
 export default function Process() {
@@ -95,7 +91,7 @@ export default function Process() {
             HOW IT IS MADE.
           </h2>
           <p className="mt-5 max-w-[48ch] text-sm leading-relaxed text-dim">
-            Six steps, all under our own roof.
+            Core engineering work stays under one roof.
           </p>
         </div>
 
@@ -133,7 +129,7 @@ export default function Process() {
         <div className="proc-outro mt-12 lg:mt-16">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-[48ch] text-sm leading-relaxed text-dim">
-              Nothing is handed off to someone else.
+              Design, manufacturing, quality control and calibration stay under one roof.
             </p>
             <a
               href="#company"

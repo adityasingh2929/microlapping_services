@@ -136,7 +136,7 @@ export default function Company() {
 
             <div className="mt-5 border-t border-line pt-5">
               <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
-                All done in-house
+                In-house capabilities
               </p>
               <ul className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                 {COMPANY_FACTS.capabilities.map((capability, i) => (
@@ -163,7 +163,7 @@ export default function Company() {
                 <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
                   08
                 </span>
-                Where we ship
+                Where machines have gone
                 <ArrowRight size={15} aria-hidden className="cta-arrow" />
               </a>
             </div>
@@ -183,7 +183,7 @@ export default function Company() {
                 id="company-credentials-title"
                 className="mt-2 text-xl font-semibold tracking-[-0.01em]"
               >
-                CERTIFICATIONS / CREDENTIALS
+                DOCUMENTED CREDENTIALS
               </h3>
             </div>
             <p className="max-w-[38ch] text-xs leading-relaxed text-dim">

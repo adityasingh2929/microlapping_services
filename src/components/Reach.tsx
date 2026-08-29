@@ -139,7 +139,7 @@ export default function Reach() {
             MADE IN AHMEDABAD.
           </h2>
           <p className="mt-5 max-w-[48ch] text-sm leading-relaxed text-dim">
-            Everything is built at our own works in {HOME_COUNTRY.name}.
+            Our machines are made at our works in {HOME_COUNTRY.name}.
           </p>
         </div>
 
@@ -253,7 +253,7 @@ export default function Reach() {
                 </p>
 
                 <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
-                  We also ship to
+                  Named export markets
                 </p>
                 <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   {REACH_COUNTRIES.map((country) => (

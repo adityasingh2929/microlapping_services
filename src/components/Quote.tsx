@@ -20,10 +20,10 @@ const FIELDS = [
  * `name` attributes are deliberately NOT namespaced, so the payload keys are
  * unchanged.
  *
- * The PROOF_STATS rail that used to close this section is gone. Two of its four
- * figures ("2002 Founded", "20+ Export Countries") were unverified, and trust is
- * now carried by sections 06-09 instead. It was removed rather than restated
- * with different numbers — no statistics replaced it.
+ * The PROOF_STATS rail that used to close this section is gone. The official
+ * About Us page now supports 2002, but the old "20+ Export Countries" figure
+ * remains unsupported. Trust is carried by sections 06-09 instead; no new
+ * statistics replaced the removed rail.
  */
 const fieldDomId = (id: string) => `quote-${id}`;
 

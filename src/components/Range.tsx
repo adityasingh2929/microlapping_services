@@ -16,7 +16,7 @@ export default function Range() {
 
   useEffect(() => {
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
+    mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1279px)", () => {
       const ctx = gsap.context(() => {
         gsap.fromTo(
           ".range-head > *, .range-sticky, .range-row",
@@ -44,7 +44,7 @@ export default function Range() {
       }, root);
       return () => ctx.revert();
     });
-    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
+    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1280px)", () => {
       const ctx = gsap.context(() => {
         const count = RANGE_MACHINES.length;
         const moveScan = gsap.quickTo(".range-scan", "xPercent", {
@@ -123,7 +123,7 @@ export default function Range() {
       aria-label="Shop the range"
       className="relative bg-bg"
     >
-      <div className="range-pin lg:min-h-screen lg:content-center">
+      <div className="range-pin xl:min-h-screen xl:content-center">
         <div className="mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24">
           {/* Head */}
           <div className="range-head flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -143,9 +143,9 @@ export default function Range() {
           <div className="mt-8 h-px w-full bg-line" aria-hidden />
 
           {/* Body */}
-          <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,660px)_minmax(0,1fr)] lg:gap-12">
+          <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,660px)_minmax(0,1fr)] xl:gap-12">
             {/* Selected machine — interactive 3D viewer */}
-            <div className="range-sticky lg:self-start">
+            <div className="range-sticky xl:self-start">
               <div className="img-vignette relative aspect-[66/43] w-full overflow-hidden">
                 <MachineViewer
                   src={current.model}
