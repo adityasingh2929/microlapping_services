@@ -307,28 +307,28 @@ export default function Hero() {
         ref={content}
         className="relative z-10 flex flex-1 items-center justify-center px-5 pb-[5vh] md:px-16"
       >
-        <div className="flex max-w-[860px] flex-col items-center text-center">
-          <h1 className="overflow-hidden text-[clamp(2.65rem,6.4vw,4.25rem)] font-semibold leading-[1.06] tracking-[-0.02em]">
-            <span className="hero-line block will-anim">PRECISION MACHINES.</span>
-            <span className="hero-line block will-anim">ENGINEERED TO ORDER.</span>
+        <div className="flex max-w-[920px] flex-col items-center text-center">
+          <h1 className="overflow-hidden text-[clamp(2.75rem,6.8vw,4.6rem)] font-semibold leading-[1.06] tracking-[-0.02em]">
+            <span className="hero-line block will-anim">PRECISION LAPPING.</span>
+            <span className="hero-line block will-anim">POLISHING MACHINES.</span>
           </h1>
-          <p className="hero-fade mt-6 max-w-[530px] text-[17px] leading-relaxed text-dim will-anim">
-            Lapping and polishing machines built and specified to your line —
-            material, finish and tolerance confirmed before anything ships.
+          <p className="hero-fade mt-6 max-w-[570px] text-[17px] leading-relaxed text-ink/85 [text-shadow:0_1px_14px_rgba(0,0,0,0.38)] will-anim md:mt-7 md:text-lg">
+            Manufacturer and supplier of lapping machines in India, exporting
+            pneumatic lapping machines worldwide.
           </p>
-          <div className="hero-fade mt-8 flex items-center gap-6 will-anim">
-            <a
-              href="#quote"
-              className="cta-primary group flex items-center gap-3 rounded-full bg-amber px-7 py-3.5 text-[15px] font-semibold text-bg"
-            >
-              Tell us about your part
-              <ArrowRight size={16} aria-hidden className="cta-arrow" />
-            </a>
+          <div className="hero-fade mt-8 flex items-center gap-6 will-anim md:mt-9 md:gap-7">
             <a
               href="#machines"
-              className="py-3.5 text-[15px] text-ink underline-offset-4 transition-colors hover:text-amber hover:underline"
+              className="cta-primary group flex items-center gap-3 rounded-full bg-amber px-7 py-3.5 text-[15px] font-semibold text-bg md:px-8 md:py-4 md:text-base"
             >
               View all machines
+              <ArrowRight size={17} aria-hidden className="cta-arrow" />
+            </a>
+            <a
+              href="#quote"
+              className="py-3.5 text-[15px] text-ink underline-offset-4 transition-colors hover:text-amber hover:underline md:py-4 md:text-base"
+            >
+              Send an Enquiry
             </a>
           </div>
         </div>
