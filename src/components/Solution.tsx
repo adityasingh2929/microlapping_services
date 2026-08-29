@@ -25,6 +25,34 @@ const PLAIN: Record<SolutionGroupId, string> = {
   measurement: "The tools that check the result.",
 };
 
+/**
+ * The brochure explicitly labels these six references. Keep this small map
+ * separate from the wider solution data: the images are supporting context,
+ * not a second product catalogue.
+ */
+const SUPPORTING_VISUALS: Partial<
+  Record<SolutionGroupId, { label: string; src: string }[]>
+> = {
+  process: [
+    { label: "LAPPING PLATE", src: "/images/solution/lapping-plate.png" },
+    {
+      label: "CONDITIONING RINGS",
+      src: "/images/solution/conditioning-rings.png",
+    },
+  ],
+  consumables: [
+    { label: "LAPPING PASTE", src: "/images/solution/lapping-paste.png" },
+    { label: "LAPPING OIL", src: "/images/solution/lapping-oil.png" },
+    { label: "ABRASIVE", src: "/images/solution/abrasive.png" },
+  ],
+  measurement: [
+    {
+      label: "MONOCHROMATIC CHECK LIGHT",
+      src: "/images/solution/monochromatic-check-light.png",
+    },
+  ],
+};
+
 export default function Solution() {
   return (
     <section
@@ -92,6 +120,30 @@ export default function Solution() {
                     </li>
                   ))}
                 </ul>
+
+                {SUPPORTING_VISUALS[group.id] ? (
+                  <details className="sol-support">
+                    <summary className="mono-label text-[10px] tracking-[0.15em] text-dim">
+                      View references
+                    </summary>
+                    <div className="sol-visuals" aria-label={`${group.title} references`}>
+                      {SUPPORTING_VISUALS[group.id]!.map((visual) => (
+                        <figure key={visual.src} className="sol-visual">
+                          <div className="sol-visual__image">
+                            <img
+                              src={visual.src}
+                              alt={visual.label}
+                              loading="lazy"
+                            />
+                          </div>
+                          <figcaption className="mono-label text-[9px] tracking-[0.11em] text-dim">
+                            {visual.label}
+                          </figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  </details>
+                ) : null}
               </div>
             </li>
           ))}

@@ -568,6 +568,16 @@ export interface CompanyCapability {
   description: string;
 }
 
+export interface CompanyCredential {
+  id: string;
+  documentType: string;
+  title: string;
+  issuer: string;
+  detail: string;
+  dateLine: string;
+  href: string;
+}
+
 export const COMPANY_CAPABILITIES: CompanyCapability[] = [
   {
     id: "engineering-design",
@@ -608,6 +618,41 @@ export const COMPANY_CAPABILITIES: CompanyCapability[] = [
   },
 ];
 
+/**
+ * Visible document details transcribed from the three company-supplied images
+ * in public/certificates. Dates are shown exactly because two documents have
+ * expired; the site must not imply that either remains current.
+ */
+export const COMPANY_CREDENTIALS: CompanyCredential[] = [
+  {
+    id: "iso-9001-registration",
+    documentType: "Quality management registration",
+    title: "ISO 9001:2015",
+    issuer: "Royal Stancert B.V.",
+    detail: "Manufacturing and supply of lapping and polishing machines.",
+    dateLine: "Issued 20 Jun 2018 · expired 19 Jun 2021",
+    href: "/certificates/amardeep-enterprise-certificate-qcqiplpp4k256chixrirx0w699apf4d4ikwpx3z9nk.jpg",
+  },
+  {
+    id: "machinery-compliance",
+    documentType: "Compliance document",
+    title: "Certificate of Compliance",
+    issuer: "Allied Quality Standards Certification",
+    detail: "2006/42/EC Machinery Directive · lapping and polishing machines.",
+    dateLine: "Issued 10 Jun 2021 · expired 09 Jun 2024",
+    href: "/certificates/AMARDEEP-ENTERPRISE-CE-qcqiqwpmm9uhaul9bbu4dp17yiv23zjpd1izwy1l0g.jpg",
+  },
+  {
+    id: "indiamart-trust",
+    documentType: "Platform trust credential",
+    title: "Certificate of Trust",
+    issuer: "IndiaMART InterMESH Ltd.",
+    detail: "Trusted-member document with company details verified.",
+    dateLine: "No issue or expiry date shown",
+    href: "/certificates/2-qcqjb48pk1iex18hb2bczlfzqr95lpry52gtd42v8g.jpg",
+  },
+];
+
 export const COMPANY_FACTS = {
   /**
    * Singular "Enterprise" - this is how the name is set on the brochure logo
@@ -616,12 +661,7 @@ export const COMPANY_FACTS = {
   name: "Amardeep Enterprise",
   /** Product mark carried on the machines and the brochure masthead. */
   brand: "Micro",
-  /**
-   * UNVERIFIED. Carried over from the design's proof rail; the brochure states
-   * no founding year and the README flags this value as a placeholder. Confirm
-   * with the company before using it in "since" copy. Nothing is derived from
-   * it - no "N years of experience" framing.
-   */
+  /** Stated on the company's official About Us page. */
   established: "2002",
   city: "Ahmedabad",
   state: "Gujarat",
@@ -632,11 +672,6 @@ export const COMPANY_FACTS = {
   /** In-house capabilities. Mirrors PROCESS_STEPS - see section 06. */
   capabilities: COMPANY_CAPABILITIES,
   /**
-   * CONTENT GAP - the brochure carries no mission or vision statement, so both
-   * are left null. Replace with the company's own wording when
-   * supplied; consumers must handle null by omitting the block.
-   */
-  /**
    * Domains printed on the brochure. Recorded for reference / redirect
    * planning only - not for linking from the new site without checking them.
    */
@@ -645,10 +680,13 @@ export const COMPANY_FACTS = {
     "www.lappingmachineindia.com",
   ],
   philosophy: {
-    mission: null as string | null,
-    vision: null as string | null,
+    /** Concise distillations of the official About Us page, not new claims. */
+    mission:
+      "Meet rigorous customer requirements through sound engineering, dependable delivery, safety, environmental responsibility and continuous improvement.",
+    vision:
+      "Develop capability across design, manufacturing, installation and commissioning for domestic and international engineering markets.",
     quality:
-      "Build the machine, the tooling and the measurement around one result: a face that is flat, parallel and repeatable.",
+      "Meet or exceed customer expectations through quality assurance, equipment reliability and continual process improvement.",
   },
 } as const;
 

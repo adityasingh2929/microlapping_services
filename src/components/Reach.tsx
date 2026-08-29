@@ -46,9 +46,9 @@ const COORDS: Record<string, [lon: number, lat: number]> = {
 };
 
 const DOMESTIC_CITY_COLUMNS = [
-  INDIA_MAP_MARKERS.slice(0, 10),
-  INDIA_MAP_MARKERS.slice(10),
-];
+  ["Delhi", "Pune", "Rajkot", "Bengaluru", "Kolkata"],
+  ["Mumbai", "Ahmedabad", "Hyderabad", "Chennai", "AND MANY MORE"],
+] as const;
 
 export default function Reach() {
   const root = useRef<HTMLElement>(null);
@@ -304,21 +304,20 @@ export default function Reach() {
                 </p>
 
                 <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
-                  We also ship to
+                  Locations shown on source map
                 </p>
                 <ul className="mt-3 grid grid-cols-2 gap-x-8">
                   {DOMESTIC_CITY_COLUMNS.map((column) => (
-                    <li key={column[0].code}>
+                    <li key={column[0]}>
                       <ul>
                         {column.map((city) => (
                           <li
-                            key={city.code}
-                            className="flex items-baseline gap-3 border-b border-line py-2.5 text-sm"
+                            key={city}
+                            className={`flex items-baseline border-b border-line py-2.5 text-sm ${
+                              city === "AND MANY MORE" ? "text-dim" : ""
+                            }`}
                           >
-                            <span className="mono-label text-[11px] tracking-[0.12em] text-dim">
-                              {city.stateCode}
-                            </span>
-                            <span className="text-ink">{city.name}</span>
+                            {city}
                           </li>
                         ))}
                       </ul>
