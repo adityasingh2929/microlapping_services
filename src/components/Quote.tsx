@@ -183,7 +183,7 @@ export default function Quote() {
                 <div key={f.id} className="field-underline pb-2.5">
                   <label
                     htmlFor={fieldDomId(f.id)}
-                    className="mono-label block text-[9.5px] tracking-[0.15em] text-card-muted"
+                    className="mono-label block text-[11.5px] tracking-[0.15em] text-card-muted"
                   >
                     {f.label}
                   </label>
@@ -203,7 +203,7 @@ export default function Quote() {
             <div className="field-underline mt-5 pb-2.5">
               <label
                 htmlFor="application"
-                className="mono-label block text-[9.5px] tracking-[0.15em] text-card-muted"
+                className="mono-label block text-[11.5px] tracking-[0.15em] text-card-muted"
               >
                 Machine / Application
               </label>
@@ -222,7 +222,7 @@ export default function Quote() {
             <div className="field-underline mt-5 pb-2.5">
               <label
                 htmlFor="requirements"
-                className="mono-label block text-[9.5px] tracking-[0.15em] text-card-muted"
+                className="mono-label block text-[11.5px] tracking-[0.15em] text-card-muted"
               >
                 Requirements — Material, Finish, Tolerance
               </label>
@@ -243,7 +243,7 @@ export default function Quote() {
                 required
                 className="h-3.5 w-3.5 appearance-none rounded-[2px] border border-card-muted bg-transparent checked:bg-card-ink checked:hover:bg-card-ink focus-visible:outline-amber indeterminate:bg-card-ink"
               />
-              <label htmlFor="consent" className="text-[11px] text-card-dim">
+              <label htmlFor="consent" className="text-[12px] text-card-dim">
                 I agree to be contacted about this enquiry.
               </label>
             </div>
@@ -252,7 +252,7 @@ export default function Quote() {
               <button
                 type="submit"
                 aria-live="polite"
-                className="cta-primary flex w-[200px] items-center justify-center gap-2.5 rounded-full bg-amber px-6 py-3 text-[11px] font-semibold tracking-[0.15em] text-bg"
+                className="cta-primary flex w-[200px] items-center justify-center gap-2.5 rounded-full bg-amber px-6 py-3 text-[12px] font-semibold tracking-[0.15em] text-bg"
               >
                 {submitted ? (
                   <>
@@ -284,7 +284,7 @@ export default function Quote() {
               </button>
             </div>
             {submitted && (
-              <p role="status" className="mt-3 text-right text-[11px] text-card-dim">
+              <p role="status" className="mt-3 text-right text-[12px] text-card-dim">
                 Thank you — we have your request.
               </p>
             )}

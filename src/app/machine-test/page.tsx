@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function MachineTestPage() {
   return (
     <main id="main" className="flex min-h-svh flex-col items-center justify-center gap-6 bg-bg px-5 py-12">
-      <p className="mono-label text-[10px] tracking-[0.18em] text-dim">
+      <p className="mono-label text-[11px] tracking-[0.18em] text-dim">
         Double-Sided Lapping Machine — Viewer Test
       </p>
 

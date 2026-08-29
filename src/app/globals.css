@@ -6,6 +6,29 @@
 }
 
 @theme {
+  /*
+   * Type scale.
+   *
+   * Read on a laptop at fullscreen, the supporting text sat a step too small.
+   * The fix is applied to the reading band only — the sizes that carry body
+   * copy, descriptions, navigation, metadata and form labels — and not as a
+   * flat percentage across everything.
+   *
+   * Headings are untouched: they are set in clamp() and in the 2xl/3xl/4xl
+   * tokens, and were never the problem. Raising the band underneath them
+   * closes the gap to the headings slightly, which is the point — the page
+   * reads more evenly without any single thing looking bigger.
+   *
+   * Line heights are deliberately not redeclared. Tailwind pairs each size
+   * with a ratio, so the existing vertical rhythm scales with the text rather
+   * than being reset.
+   */
+  --text-xs: 0.8125rem;  /* 12 → 13 — metadata, captions, capability labels */
+  --text-sm: 0.9375rem;  /* 14 → 15 — the main body size across the page */
+  --text-base: 1.0625rem; /* 16 → 17 — lead paragraphs */
+  --text-lg: 1.1875rem;  /* 18 → 19 */
+  --text-xl: 1.3125rem;  /* 20 → 21 */
+
   --color-bg: #121212;
   --color-bg2: #1b1b1b;
   --color-ink: #f2f0ec;

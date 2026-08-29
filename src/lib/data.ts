@@ -684,16 +684,40 @@ export const REACH_COUNTRIES: ReachCountry[] = [
 
 export interface Exhibition {
   year: string;
+  /**
+   * One photograph from that year's stand, served from public/. The year is
+   * taken from the supplied filename, never inferred from the picture.
+   */
+  image: string;
+  /** Describes only what is visible in the frame. */
+  alt: string;
 }
 
 /**
  * Exhibition history. Only the years are supported - event names, venues,
  * cities, awards and outcomes were not available and are intentionally absent.
+ *
+ * Each year carries one photograph, chosen from the supplied
+ * public/exhibition-images/<year>/ folders. The folder and filename
+ * ("Exhibition-year2015-image-3-1.jpg") are the sole basis for the year; the
+ * alt text describes what is in the frame and claims nothing further.
  */
 export const EXHIBITIONS: Exhibition[] = [
-  { year: "2015" },
-  { year: "2017" },
-  { year: "2019" },
+  {
+    year: "2015",
+    image: "/exhibition-images/2015/Exhibition-year2015-image-3-1.jpg",
+    alt: "An exhibition stand of lapping machines, with a colleague working at one of them",
+  },
+  {
+    year: "2017",
+    image: "/exhibition-images/2017/Exhibition-year2017-image-1-1.jpg",
+    alt: "An exhibition stand signed Micro Lapping Machines and Amardeep Enterprise",
+  },
+  {
+    year: "2019",
+    image: "/exhibition-images/2019/Exhibition-year2019-image-4-1.jpg",
+    alt: "Lapping machines on an exhibition stand, backed by a board of finished components",
+  },
 ];
 
 /* -------------------------------------------------------------------------

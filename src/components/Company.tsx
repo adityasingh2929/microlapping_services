@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight, Play } from "lucide-react";
-import { COMPANY_FACTS, CONTACTS, VIDEO } from "@/lib/data";
+import { COMPANY_FACTS, VIDEO } from "@/lib/data";
 
 /**
  * 07 — COMPANY / STORY.
@@ -18,8 +18,8 @@ import { COMPANY_FACTS, CONTACTS, VIDEO } from "@/lib/data";
  *    invented to fill them.
  *  - social links (Footer) and the map (Reach).
  *
- * The address comes from CONTACTS.address, which is the company's current
- * supplied address and supersedes the older brochure one.
+ * The address is deliberately absent: 08 owns the physical location, and this
+ * section links across to it rather than repeating it.
  *
  * INTRO is plain-language, built only from COMPANY_FACTS.summary and
  * .positioning ("Manufacturer and exporter..."), both quoted below.
@@ -102,7 +102,7 @@ export default function Company() {
                       <span className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/40 bg-bg/60 transition-colors duration-300 group-hover:border-amber group-hover:text-amber motion-reduce:transition-none">
                         <Play size={15} aria-hidden fill="currentColor" />
                       </span>
-                      <span className="mono-label text-[10px] tracking-[0.15em]">
+                      <span className="mono-label text-[11px] tracking-[0.15em]">
                         Watch the machines running
                       </span>
                     </span>
@@ -121,7 +121,7 @@ export default function Company() {
             </p>
 
             <div className="mt-9 border-t border-line pt-5">
-              <p className="mono-label text-[10px] tracking-[0.15em] text-dim">
+              <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
                 All done in-house
               </p>
               <ul className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
@@ -142,26 +142,11 @@ export default function Company() {
             </div>
 
             <div className="mt-9 border-t border-line pt-5">
-              <p className="mono-label text-[10px] tracking-[0.15em] text-dim">
-                Where we are
-              </p>
-              <address className="mt-3 text-xs not-italic leading-relaxed text-ink">
-                {CONTACTS.address.lines.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-                <span className="block">
-                  {CONTACTS.address.city}, {CONTACTS.address.state}-
-                  {CONTACTS.address.postalCode}
-                </span>
-                <span className="block">{CONTACTS.address.country}</span>
-              </address>
               <a
                 href="#reach"
-                className="group mt-5 inline-flex items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
+                className="group inline-flex items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
               >
-                <span className="mono-label text-[10px] tracking-[0.15em] text-dim">
+                <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
                   08
                 </span>
                 Where we ship

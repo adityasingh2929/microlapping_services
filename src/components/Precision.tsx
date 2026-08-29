@@ -160,7 +160,7 @@ export default function Precision() {
                   className="prec-row border-b border-line py-6 first:pt-0 last:border-b-0 last:pb-0"
                 >
                   <div className="flex items-baseline gap-4">
-                    <span className="mono-label text-[10px] tracking-[0.15em] text-amber">
+                    <span className="mono-label text-[11px] tracking-[0.15em] text-amber">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <h3 className="text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
@@ -199,7 +199,7 @@ export default function Precision() {
                 </div>
               </div>
               <div className="border-b border-line py-3.5">
-                <p className="mono-label text-[10.5px] tracking-[0.15em] text-dim">
+                <p className="mono-label text-[11.5px] tracking-[0.15em] text-dim">
                   FIG. 03 — CHECKING A SURFACE FOR FLATNESS
                 </p>
               </div>
@@ -217,7 +217,7 @@ export default function Precision() {
               href="#solution"
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
             >
-              <span className="mono-label text-[10px] tracking-[0.15em] text-dim">
+              <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
                 04
               </span>
               What supports the process

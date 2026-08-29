@@ -76,7 +76,7 @@ export default function Resources() {
             </p>
 
             <div className="mt-6 border border-line bg-bg/40 p-5">
-              <p className="mono-label text-[10px] tracking-[0.15em] text-amber">
+              <p className="mono-label text-[11px] tracking-[0.15em] text-amber">
                 {BROCHURE.format} · {BROCHURE.pages} pages
               </p>
               <p className="mt-3 text-sm leading-relaxed text-ink">

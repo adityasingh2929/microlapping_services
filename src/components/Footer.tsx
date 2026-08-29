@@ -34,9 +34,9 @@ const NAV = [
   { label: "Request a quote", href: "#quote" },
 ];
 
-const headClass = "mono-label text-[10px] font-normal tracking-[0.2em] text-amber";
+const headClass = "mono-label text-[11px] font-normal tracking-[0.2em] text-amber";
 const linkClass =
-  "text-[12.5px] text-footer-link underline-offset-4 transition-colors hover:text-amber hover:underline";
+  "text-[13.5px] text-footer-link underline-offset-4 transition-colors hover:text-amber hover:underline";
 
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
@@ -90,7 +90,7 @@ export default function Footer() {
             <p className="text-[17px] font-semibold tracking-[0.25em] text-ink">
               AMARDEEP
             </p>
-            <p className="mt-3.5 max-w-[300px] text-[12.5px] leading-relaxed text-dim">
+            <p className="mt-3.5 max-w-[300px] text-[13.5px] leading-relaxed text-dim">
               Lapping and polishing machines, made in Ahmedabad, India.
             </p>
           </div>
@@ -101,7 +101,7 @@ export default function Footer() {
             <ul className="mt-3 space-y-3.5">
               {CONTACTS.people.map((person) => (
                 <li key={person.phoneHref}>
-                  <span className="block text-[12.5px] text-dim">
+                  <span className="block text-[13.5px] text-dim">
                     {person.name}
                   </span>
                   <a href={`tel:${person.phoneHref}`} className={linkClass}>
@@ -124,7 +124,7 @@ export default function Footer() {
           {/* Where we are */}
           <div className="footer-reveal">
             <h2 className={headClass}>VISIT</h2>
-            <address className="mt-3 text-[12.5px] not-italic leading-relaxed text-dim">
+            <address className="mt-3 text-[13.5px] not-italic leading-relaxed text-dim">
               {CONTACTS.address.lines.map((line) => (
                 <span key={line} className="block">
                   {line}
@@ -190,7 +190,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-reveal mt-6">
-          <p className="text-[11px] text-dim">
+          <p className="text-[12px] text-dim">
             © 2026 Amardeep Enterprise. All rights reserved.
           </p>
         </div>

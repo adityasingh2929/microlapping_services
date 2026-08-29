@@ -65,7 +65,7 @@ export default function Solution() {
               className="sol-row grid gap-3 border-b border-line py-7 first:border-t first:border-line md:grid-cols-[minmax(0,240px)_minmax(0,1fr)] md:gap-12 md:py-8"
             >
               <div className="flex items-baseline gap-4">
-                <span className="mono-label text-[10px] tracking-[0.15em] text-amber">
+                <span className="mono-label text-[11px] tracking-[0.15em] text-amber">
                   {group.index}
                 </span>
                 <h3 className="text-xl font-semibold tracking-[-0.01em] sm:text-2xl">
@@ -107,7 +107,7 @@ export default function Solution() {
               href="#applications"
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
             >
-              <span className="mono-label text-[10px] tracking-[0.15em] text-dim">
+              <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
                 05
               </span>
               Where these are used

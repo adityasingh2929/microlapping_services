@@ -230,7 +230,7 @@ export default function Hero() {
             data-open={isQuickNavOpen}
             className="quick-nav absolute left-0 top-[calc(100%+0.6rem)] w-[220px] rounded-2xl border border-white/10 bg-[#151515]/95 p-2 shadow-2xl backdrop-blur-md"
           >
-            <p className="mono-label px-3 pb-2 pt-1 text-[9px] tracking-[0.16em] text-dim">QUICK NAVIGATION</p>
+            <p className="mono-label px-3 pb-2 pt-1 text-[10px] tracking-[0.16em] text-dim">QUICK NAVIGATION</p>
             <div className="max-h-[min(70svh,26rem)] overflow-y-auto overscroll-contain">
               {QUICK_NAV_LINKS.map(({ label, href }) => (
                 <a
@@ -269,7 +269,7 @@ export default function Hero() {
             <span className="hero-line block will-anim">PRECISION MACHINES.</span>
             <span className="hero-line block will-anim">ENGINEERED TO ORDER.</span>
           </h1>
-          <p className="hero-fade mt-5 max-w-[420px] text-[15px] leading-relaxed text-dim will-anim">
+          <p className="hero-fade mt-5 max-w-[420px] text-[16px] leading-relaxed text-dim will-anim">
             Lapping and polishing machines built and specified to your line —
             material, finish and tolerance confirmed before anything ships.
           </p>

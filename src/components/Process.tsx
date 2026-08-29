@@ -115,7 +115,7 @@ export default function Process() {
                   aria-hidden
                   className="absolute left-0 top-0 h-[3px] w-[3px] -translate-y-[1px] bg-amber"
                 />
-                <p className="mono-label text-[10px] tracking-[0.15em] text-amber">
+                <p className="mono-label text-[11px] tracking-[0.15em] text-amber">
                   {step.index}
                 </p>
                 <h3 className="mt-3 text-base font-semibold tracking-[-0.01em]">
@@ -139,7 +139,7 @@ export default function Process() {
               href="#company"
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
             >
-              <span className="mono-label text-[10px] tracking-[0.15em] text-dim">
+              <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
                 07
               </span>
               Who we are

@@ -70,7 +70,7 @@ export default function SpecTable() {
               type="button"
               aria-pressed={isSel}
               onClick={() => switchModel(m.id)}
-              className={`mono-label rounded-full border py-2.5 text-center text-[11px] tracking-[0.08em] transition-colors duration-200 ${
+              className={`mono-label rounded-full border py-2.5 text-center text-[12px] tracking-[0.08em] transition-colors duration-200 ${
                 isSel
                   ? "pill-selected border-amber text-amber"
                   : "border-line text-dim hover:border-dim hover:text-ink"
@@ -92,7 +92,7 @@ export default function SpecTable() {
             <tr key={key} className="spec-table-row border-b border-line">
               <th
                 scope="row"
-                className="mono-label py-3 text-left text-[10px] font-normal tracking-[0.12em] text-dim"
+                className="mono-label py-3 text-left text-[11px] font-normal tracking-[0.12em] text-dim"
               >
                 {SPEC_LABELS[key]}
               </th>
@@ -111,7 +111,7 @@ export default function SpecTable() {
 
       <ul className="mt-4 max-w-[480px] space-y-1">
         {MLP_SPEC_NOTES.map((note) => (
-          <li key={note} className="text-[11px] leading-relaxed text-dim">
+          <li key={note} className="text-[12px] leading-relaxed text-dim">
             {note}
           </li>
         ))}

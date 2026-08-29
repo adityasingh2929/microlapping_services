@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import WorldMap, { type MapMarker } from "@/components/WorldMap";
@@ -129,30 +130,31 @@ export default function Reach() {
           </p>
         </div>
 
-        {/* Part A — the address, and how to get there. */}
-        <div className="reach-place mt-10 grid gap-6 border-t border-line pt-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-10">
-          <div>
-            <p className="mono-label text-[10px] tracking-[0.15em] text-dim">
-              Our works
-            </p>
-            <address className="mt-3 text-sm not-italic leading-relaxed text-ink">
-              {CONTACTS.address.lines.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-              <span className="block">
-                {CONTACTS.address.city}, {CONTACTS.address.state}-
-                {CONTACTS.address.postalCode}
+        {/* Part A — the address, and how to get there.
+            Label, address and link are siblings in one block, so their left
+            edges are the same edge at every width. No column split, no
+            per-breakpoint alignment. */}
+        <div className="reach-place mt-10 border-t border-line pt-6">
+          <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
+            Our works
+          </p>
+          <address className="mt-3 text-sm not-italic leading-relaxed text-ink">
+            {CONTACTS.address.lines.map((line) => (
+              <span key={line} className="block">
+                {line}
               </span>
-              <span className="block">{CONTACTS.address.country}</span>
-            </address>
-          </div>
+            ))}
+            <span className="block">
+              {CONTACTS.address.city}, {CONTACTS.address.state}-
+              {CONTACTS.address.postalCode}
+            </span>
+            <span className="block">{CONTACTS.address.country}</span>
+          </address>
           <a
             href={directionsHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2.5 self-start text-sm text-ink transition-colors hover:text-amber sm:self-end"
+            className="group mt-6 inline-flex items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
           >
             Get directions
             <ArrowUpRight size={15} aria-hidden className="cta-arrow" />
@@ -181,20 +183,20 @@ export default function Reach() {
                 ).join(", ")}. The same names are listed as text beside the map.`}
                 className="h-auto w-full"
               />
-              <p className="mono-label mt-4 text-[10px] leading-relaxed tracking-[0.12em] text-dim">
+              <p className="mono-label mt-4 text-[11px] leading-relaxed tracking-[0.12em] text-dim">
                 The markets named here — not every country supplied
               </p>
             </div>
 
             <div>
-              <p className="mono-label text-[10px] tracking-[0.15em] text-dim">
+              <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
                 Home
               </p>
               <p className="mt-3 border-b border-line pb-3 text-base font-semibold tracking-[-0.01em]">
                 {HOME_COUNTRY.name}
               </p>
 
-              <p className="mono-label mt-8 text-[10px] tracking-[0.15em] text-dim">
+              <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
                 We also ship to
               </p>
               <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -203,7 +205,7 @@ export default function Reach() {
                     key={country.code}
                     className="flex items-baseline gap-3 border-b border-line py-2.5 text-sm"
                   >
-                    <span className="mono-label text-[10px] tracking-[0.12em] text-dim">
+                    <span className="mono-label text-[11px] tracking-[0.12em] text-dim">
                       {country.code}
                     </span>
                     <span className="text-ink">{country.name}</span>
@@ -211,15 +213,37 @@ export default function Reach() {
                 ))}
               </ul>
 
-              <div className="mt-8 border-t border-line pt-5">
-                <p className="mono-label text-[10px] tracking-[0.15em] text-dim">
-                  Seen at industry exhibitions
-                </p>
-                <p className="mt-2.5 text-sm text-ink">
-                  {EXHIBITIONS.map((e) => e.year).join(" · ")}
-                </p>
-              </div>
             </div>
+          </div>
+
+          {/* Part C — evidence, not decoration. One restrained strip of stand
+              photographs, kept small and secondary to the location and the
+              map above it. Each year is the year on the supplied file; no
+              event, venue or outcome is claimed. */}
+          <div className="reach-shows mt-14 border-t border-line pt-6">
+            <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
+              Seen at industry exhibitions
+            </p>
+            <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
+              {EXHIBITIONS.map((exhibition) => (
+                <li key={exhibition.year}>
+                  <figure className="group">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden border border-line bg-bg2/40">
+                      <Image
+                        src={exhibition.image}
+                        alt={exhibition.alt}
+                        fill
+                        sizes="(min-width: 1024px) 300px, (min-width: 640px) 30vw, 100vw"
+                        className="img-mono object-cover opacity-75 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
+                      />
+                    </div>
+                    <figcaption className="mono-label mt-2.5 text-[11px] tracking-[0.15em] text-dim">
+                      {exhibition.year}
+                    </figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
