@@ -153,57 +153,58 @@ export default function WorldMap({
       </g>
 
       <g>
-        {markers.map((m) => (
-          <g
-            key={m.code}
-            className="wm-marker cursor-pointer outline-none"
-            role="button"
-            tabIndex={0}
-            aria-label={`Show ${m.name}`}
-            aria-pressed={activeMarker === m.code}
-            onMouseEnter={() => onActiveMarkerChange?.(m.code)}
-            onMouseLeave={() => onActiveMarkerChange?.(null)}
-            onFocus={() => onActiveMarkerChange?.(m.code)}
-            onBlur={() => onActiveMarkerChange?.(null)}
-            onClick={() => onActiveMarkerChange?.(m.code)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onActiveMarkerChange?.(
-                  activeMarker === m.code ? null : m.code
-                );
-              }
-            }}
-          >
-            {m.home ? (
+        {markers.map((m) => {
+          const selected = activeMarker === m.code;
+          return (
+            <g
+              key={m.code}
+              className="wm-marker cursor-pointer outline-none"
+              role="button"
+              tabIndex={0}
+              aria-label={`Show ${m.name}`}
+              aria-pressed={selected}
+              onMouseEnter={() => onActiveMarkerChange?.(m.code)}
+              onMouseLeave={() => onActiveMarkerChange?.(null)}
+              onFocus={() => onActiveMarkerChange?.(m.code)}
+              onBlur={() => onActiveMarkerChange?.(null)}
+              onClick={() => onActiveMarkerChange?.(m.code)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onActiveMarkerChange?.(selected ? null : m.code);
+                }
+              }}
+            >
+              {m.home || selected ? (
+                <circle
+                  cx={m.lon}
+                  cy={-m.lat}
+                  r={5.5}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={0.7}
+                  className="text-amber/45"
+                />
+              ) : null}
               <circle
                 cx={m.lon}
                 cy={-m.lat}
-                r={5.5}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={0.7}
-                className="text-amber/45"
+                r={m.home || selected ? 2.9 : 2}
+                className="fill-amber"
               />
-            ) : null}
-            <circle
-              cx={m.lon}
-              cy={-m.lat}
-              r={m.home ? 2.9 : 2}
-              className="fill-amber"
-            />
-            {activeMarker === m.code ? (
-              <text
-                x={m.lon}
-                y={-m.lat - (m.home ? 8 : 5)}
-                textAnchor="middle"
-                className="fill-ink text-[6px] font-medium"
-              >
-                {m.name}
-              </text>
-            ) : null}
-          </g>
-        ))}
+              {selected ? (
+                <text
+                  x={m.lon}
+                  y={-m.lat - (m.home ? 8 : 5)}
+                  textAnchor="middle"
+                  className="fill-ink text-[6px] font-medium"
+                >
+                  {m.name}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
       </g>
     </svg>
   );

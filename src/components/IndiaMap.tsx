@@ -59,7 +59,7 @@ export default function IndiaMap({
     >
       <defs>
         <pattern id="india-dot-grid" width="3" height="3" patternUnits="userSpaceOnUse">
-          <circle cx="1.5" cy="1.5" r="0.72" />
+          <circle cx="1.5" cy="1.5" r="0.72" className="fill-line" />
         </pattern>
       </defs>
 

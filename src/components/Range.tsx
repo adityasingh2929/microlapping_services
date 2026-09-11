@@ -156,7 +156,7 @@ export default function Range() {
                 <div className="range-scan absolute inset-y-0 -left-1/2 w-1/3" aria-hidden />
                 <div
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,18,18,0)_55%,rgba(18,18,18,0.72)_100%)]"
+                  className="machine-card-overlay pointer-events-none absolute inset-0"
                 />
               </div>
               <div className="mt-6 flex items-center justify-between gap-4">

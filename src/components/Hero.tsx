@@ -9,6 +9,7 @@ import {
 import Image from "next/image";
 import { ArrowDown, ArrowRight, Search } from "lucide-react";
 import { gsap } from "@/lib/gsap";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /**
  * Top-level navigation. Restrained by design — deeper destinations live in the
@@ -186,7 +187,7 @@ export default function Hero() {
           className="hero-bg img-mono object-cover"
         />
         <div className="hero-atmosphere absolute -inset-[12%]" aria-hidden />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,18,18,0)_35%,rgba(18,18,18,0.8)_100%)]" />
+        <div className="hero-overlay absolute inset-0" />
       </div>
 
       {/* Navigation */}
@@ -263,19 +264,22 @@ export default function Hero() {
           </ul>
         </nav>
 
-        <div
-          aria-label="Micro"
-          className="flex min-h-12 justify-self-end items-center rounded-full border border-card-line/60 bg-card px-5 py-2.5"
-        >
-          <Image
-            src="/logos/amardeep-enterprise-Micro-removebg-preview.png"
-            alt="Micro"
-            width={150}
-            height={53}
-            priority
-            sizes="102px"
-            className="h-8 w-auto object-contain"
-          />
+        <div className="flex items-center justify-self-end gap-2">
+          <ThemeToggle />
+          <div
+            aria-label="Micro"
+            className="flex min-h-12 items-center rounded-full border border-card-line/60 bg-card px-5 py-2.5"
+          >
+            <Image
+              src="/logos/amardeep-enterprise-Micro-removebg-preview.png"
+              alt="Micro"
+              width={150}
+              height={53}
+              priority
+              sizes="102px"
+              className="h-8 w-auto object-contain"
+            />
+          </div>
         </div>
       </header>
 

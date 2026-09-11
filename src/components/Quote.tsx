@@ -202,7 +202,7 @@ export default function Quote() {
             aria-hidden
           />
           <div className="quote-scan absolute inset-y-0 left-0 w-1/3" aria-hidden />
-          <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(18,18,18,0.95)_8%,rgba(18,18,18,0.65)_55%,rgba(18,18,18,0.8)_100%)]" />
+          <div className="quote-overlay absolute inset-0" />
         </div>
 
         <div className="relative mx-auto flex max-w-[1440px] flex-col items-center gap-12 px-5 py-24 md:px-16 lg:flex-row lg:justify-between lg:py-28">

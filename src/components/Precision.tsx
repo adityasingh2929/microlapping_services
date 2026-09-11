@@ -191,7 +191,7 @@ export default function Precision() {
                     sizes="(min-width: 1024px) 420px, 100vw"
                     className="prec-img img-mono object-cover will-anim"
                   />
-                  <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(18,18,18,0.15),rgba(18,18,18,0.5))]" />
+                  <div className="precision-image-overlay absolute inset-0" />
                   <div
                     className="prec-scan absolute inset-x-0 top-0 h-1/3"
                     aria-hidden
