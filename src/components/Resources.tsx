@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import SpecTable from "@/components/SpecTable";
 import { BROCHURE } from "@/lib/data";
@@ -67,7 +68,7 @@ export default function Resources() {
           </div>
 
           {/* The brochure */}
-          <div className="lg:max-w-[440px]">
+          <div className="brochure-panel">
             <h3 className="text-lg font-semibold tracking-[-0.01em]">
               The full brochure.
             </h3>
@@ -75,7 +76,9 @@ export default function Resources() {
               Our printed brochure, as a PDF.
             </p>
 
-            <div className="mt-6 border border-line bg-bg/40 p-5">
+            <div className="brochure-card mt-6 grid items-center gap-6 border border-line p-5 sm:grid-cols-[minmax(90px,0.6fr)_1fr]">
+              <Image src="/brochure/cover.webp" width={400} height={518} alt="" className="w-full max-w-40" />
+              <div>
               <p className="mono-label text-[11px] tracking-[0.15em] text-amber">
                 {BROCHURE.format} · {BROCHURE.pages} pages
               </p>
@@ -105,6 +108,7 @@ export default function Resources() {
                   <span className="sr-only">({BROCHURE.format})</span>
                   <ArrowDown size={15} aria-hidden />
                 </a>
+              </div>
               </div>
             </div>
 

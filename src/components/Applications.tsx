@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import {
   APPLICATIONS_CATCH_ALL,
@@ -55,11 +56,15 @@ export default function Applications() {
           </p>
         </div>
 
-        <ol className="app-list mt-12 lg:mt-16">
+        <div className="application-catalog mt-12 grid items-start gap-8 lg:mt-16 lg:grid-cols-[1fr_1.12fr] lg:gap-16">
+          <Image src="/images/application-components.webp" width={900} height={734}
+            alt="Components pictured together in the Amardeep applications brochure"
+            sizes="(min-width: 1024px) 40vw, 100vw" className="application-plate w-full" />
+          <ol className="app-list">
           {APPLICATION_GROUPS.map((group) => (
               <li
                 key={group.id}
-                className="app-row grid gap-3 border-b border-line py-7 first:border-t first:border-line md:grid-cols-[minmax(0,240px)_minmax(0,1fr)] md:gap-12 md:py-8"
+                className="app-row grid gap-2 border-t border-line py-5 last:border-b"
               >
                 <div className="flex items-baseline gap-4">
                   <span className="mono-label text-[11px] tracking-[0.15em] text-amber">
@@ -71,13 +76,14 @@ export default function Applications() {
                 </div>
 
                 <div>
-                  <p className="max-w-[46ch] text-sm leading-relaxed text-ink">
+                  <p className="pl-8 text-sm leading-relaxed text-dim">
                     {group.description}
                   </p>
                 </div>
               </li>
           ))}
         </ol>
+        </div>
 
         {/* Into 06 */}
         <div className="app-outro mt-12 lg:mt-14">

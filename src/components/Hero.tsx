@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import Image from "next/image";
-import { ArrowDown, ArrowRight, Search } from "lucide-react";
+import { ArrowDown, ArrowRight, Menu, X } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 
 /**
@@ -176,13 +176,13 @@ export default function Hero() {
       aria-label="Introduction"
       className="hero-section relative flex h-svh min-h-[640px] flex-col overflow-hidden"
     >
-      <div className="absolute inset-0 will-anim">
+      <div className="hero-media absolute inset-0 overflow-hidden will-anim">
         <Image
-          src="/images/hero-industrial.jpg"
-          alt="Monochrome industrial machinery on the factory floor"
+          src="/exhibition-images/2019/Exhibition-year2019-image-3-1.jpg"
+          alt="Amardeep lapping machine and operator console at the 2019 exhibition"
           fill
           priority
-          sizes="100vw"
+          sizes="(min-width: 768px) 46vw, 100vw"
           className="hero-bg img-mono object-cover"
         />
         <div className="hero-atmosphere absolute -inset-[12%]" aria-hidden />
@@ -222,7 +222,7 @@ export default function Hero() {
             onClick={() => setIsQuickNavOpen((open) => !open)}
             className="nav-toggle grid h-12 w-12 place-items-center rounded-full text-ink/80 hover:text-amber xl:hidden"
           >
-            <Search size={15} aria-hidden />
+            {isQuickNavOpen ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
           <div
             id="quick-navigation"
@@ -266,7 +266,7 @@ export default function Hero() {
         <div className="flex items-center justify-self-end gap-2">
           <div
             aria-label="Micro"
-            className="flex min-h-12 items-center rounded-full border border-card-line/60 bg-card px-5 py-2.5"
+            className="micro-brand flex min-h-12 items-center border-l border-line pl-5"
           >
             <Image
               src="/logos/amardeep-enterprise-Micro-removebg-preview.png"
@@ -284,18 +284,18 @@ export default function Hero() {
       {/* Headline */}
       <div
         ref={content}
-        className="relative z-10 flex flex-1 items-center justify-center px-5 pb-[5vh] md:px-16"
+        className="hero-content relative z-10 flex flex-1 items-center px-5 md:px-16"
       >
-        <div className="flex max-w-[920px] flex-col items-center text-center">
+        <div className="hero-intro flex flex-col items-start">
           <h1 className="overflow-hidden text-[clamp(2.75rem,6.8vw,4.6rem)] font-semibold leading-[1.06] tracking-[-0.02em]">
-            <span className="hero-line block will-anim">PRECISION LAPPING.</span>
-            <span className="hero-line block will-anim">POLISHING MACHINES.</span>
+            <span className="hero-line block will-anim">Precision lapping.</span>
+            <span className="hero-line block will-anim">Polishing machines<span className="hero-period">.</span></span>
           </h1>
           <p className="hero-fade mt-6 max-w-[570px] text-[17px] leading-relaxed text-ink/85 [text-shadow:0_1px_14px_rgba(0,0,0,0.38)] will-anim md:mt-7 md:text-lg">
             Manufacturer and supplier of lapping machines in India, exporting
             pneumatic lapping machines worldwide.
           </p>
-          <div className="hero-fade mt-8 flex items-center gap-6 will-anim md:mt-9 md:gap-7">
+          <div className="hero-fade mt-8 flex flex-wrap items-center gap-x-6 gap-y-1 will-anim md:mt-9 md:gap-7">
             <a
               href="#quote"
               className="cta-primary group flex items-center gap-3 rounded-full bg-amber px-7 py-3.5 text-[15px] font-semibold text-bg md:px-8 md:py-4 md:text-base"

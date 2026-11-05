@@ -926,3 +926,115 @@ a.nav-cta:active {
 /* Keep the hero scroll cue and the last footer line clear of the chat button. */
 .hero-fade.scroll-cue { right: 6.5rem; }
 #contact { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+
+/* Editorial surfaces outside the self-contained machine showcase. */
+.hero-section,
+.story-scene {
+  --color-bg: #fcfbf8;
+  --color-bg2: #f1f2ef;
+  --color-ink: #232c2f;
+  --color-dim: #515b5d;
+  --color-line: #cdd2ce;
+  --color-amber: #a9312d;
+  color: var(--color-ink);
+}
+
+#home {
+  background: var(--color-bg);
+  height: clamp(640px, 90svh, 920px);
+}
+#home .hero-nav {
+  z-index: 4;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.85rem clamp(1.25rem, 4.5vw, 5rem);
+}
+#home .nav-pill {
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  transform: none;
+}
+#home .nav-wordmark { color: var(--color-ink); }
+#home .nav-link { display: inline-block; padding-block: 0.7rem; font-weight: 500; }
+#home .nav-link::after { bottom: 0.25rem; background: var(--color-amber); }
+#home .quick-nav {
+  width: min(21rem, calc(100vw - 2.5rem));
+  border: 1px solid var(--color-line);
+  border-top: 3px solid var(--color-amber);
+  border-radius: 0;
+  background: var(--color-bg);
+  backdrop-filter: none;
+  box-shadow: 0 12px 24px #222a2c14;
+}
+.quick-nav-item { border-radius: 0; border-top: 1px solid var(--color-line); }
+#home .hero-media { inset: 0 0 0 54%; background: #444b4c; }
+#home .hero-bg { object-position: 52% center; filter: saturate(.72) contrast(1.04); }
+#home .hero-overlay { background: linear-gradient(0deg, #161e2440, transparent 35%); }
+#home .hero-atmosphere { background: linear-gradient(120deg, #fff2, transparent 70%); }
+#home .hero-content {
+  width: 54%;
+  padding: 2rem clamp(1.25rem, 4.5vw, 5rem);
+}
+.hero-intro h1 {
+  font-size: clamp(2.75rem, 4.6vw, 5.6rem);
+  font-weight: 550;
+  letter-spacing: -.062em;
+  line-height: 1.03;
+}
+.hero-period { color: var(--color-amber); }
+#home .hero-fade { text-shadow: none; }
+.hero-intro p { max-width: 40ch; }
+#home .cta-primary {
+  border-radius: 2px;
+  background: var(--color-amber);
+  color: white;
+  box-shadow: none;
+}
+#home .hero-intro a[href="#machines"] { border-bottom: 1px solid currentColor; }
+#home .scroll-cue { color: white; background: #232c2f; border-color: transparent; }
+.story-scene h2[id] {
+  font-size: clamp(2.1rem, 3.8vw, 3.75rem);
+  font-weight: 540;
+  letter-spacing: -.047em;
+  line-height: 1.06;
+}
+.story-scene .story-scene__glow {
+  background: linear-gradient(112deg, #d6d9d124, transparent 65%);
+}
+#solution .sol-visuals { max-width: 36rem; gap: clamp(.5rem, 1.5vw, 1rem); }
+#solution .sol-visual__image { background: white; border: 1px solid var(--color-line); }
+#solution .sol-visual__image img { filter: saturate(.8); opacity: 1; object-fit: contain; }
+#applications .application-plate { border: 1px solid var(--color-line); }
+#company .co-aside { border-left: 2px solid var(--color-line); padding-left: clamp(1rem, 3vw, 3rem); }
+#resources .spec-table { font-variant-numeric: tabular-nums; }
+#resources [aria-label="Machine size selector"] button { border-radius: 2px; }
+#resources .pill-selected { background: #f7ebe7; box-shadow: none; }
+#resources .brochure-card { background: white; border-top: 3px solid var(--color-amber); }
+#resources .brochure-card a { min-height: 44px; }
+#contact {
+  --color-ink: #faf9f5;
+  --color-dim: #c0c7c5;
+  --color-amber: #f0ada3;
+  --color-line: #475051;
+  color: var(--color-ink);
+  background: #222b2d;
+}
+#contact .grid > .footer-reveal { min-width: 0; border-top: 1px solid var(--color-line); padding-top: 1.25rem; }
+#contact a { overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  #home { height: auto; min-height: 0; }
+  #home .hero-content { width: 100%; padding: 2.75rem 1.25rem; }
+  #home .hero-media { position: relative; inset: auto; order: 3; height: clamp(15rem, 60vw, 25rem); }
+  #home .nav-wordmark img { height: 2.4rem; }
+  #home .micro-brand img { height: 1.5rem; }
+  #home .nav-wordmark span { display: inline; font-size: .78rem; letter-spacing: .12em; }
+  #home .nav-toggle { width: 2.75rem; }
+  .hero-intro .cta-primary { padding-inline: 1rem; }
+  .hero-intro h1 { font-size: clamp(2.6rem, 9vw, 4.6rem); }
+  .application-plate { max-width: 32rem; }
+}
