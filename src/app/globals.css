@@ -136,9 +136,6 @@ body {
   background: linear-gradient(to bottom, rgba(18, 18, 18, 0) 35%, rgba(18, 18, 18, 0.8) 100%);
 }
 
-.machine-card-overlay {
-  background: linear-gradient(to bottom, rgba(18, 18, 18, 0) 55%, rgba(18, 18, 18, 0.72) 100%);
-}
 
 .precision-image-overlay {
   background: linear-gradient(to bottom, rgba(18, 18, 18, 0.15), rgba(18, 18, 18, 0.5));
@@ -203,7 +200,6 @@ html[data-theme="light"] .hero-section .text-ink { color: var(--color-ink); }
 html[data-theme="light"] .hero-section .hero-fade { text-shadow: 0 1px 14px rgba(255, 253, 247, 0.72); }
 html[data-theme="light"] .nav-pill { border-color: rgba(69, 57, 43, 0.16); background-color: rgba(255, 253, 248, 0.72); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 8px 22px rgba(75, 59, 36, 0.12); }
 html[data-theme="light"] .quick-nav { border-color: rgba(69, 57, 43, 0.15); background: rgba(255, 253, 248, 0.95); box-shadow: 0 18px 45px rgba(75, 59, 36, 0.16); }
-html[data-theme="light"] .machine-card-overlay { background: linear-gradient(to bottom, rgba(246, 243, 237, 0.02) 42%, rgba(246, 243, 237, 0.78) 100%); }
 html[data-theme="light"] .precision-image-overlay { background: linear-gradient(to bottom, rgba(246, 243, 237, 0.06), rgba(246, 243, 237, 0.48)); }
 html[data-theme="light"] .quote-overlay { background: linear-gradient(100deg, rgba(246, 243, 237, 0.93) 8%, rgba(246, 243, 237, 0.74) 55%, rgba(236, 229, 217, 0.8) 100%); }
 html[data-theme="light"] .scroll-progress { background: rgba(27, 26, 23, 0.08); }
@@ -214,7 +210,6 @@ html[data-theme="light"] .ambient-orb,
 html[data-theme="light"] .ambient-glow { mix-blend-mode: multiply; opacity: 0.7; }
 html[data-theme="light"] .img-vignette::after { box-shadow: inset 0 0 110px rgba(246, 243, 237, 0.42), inset 0 0 32px rgba(246, 243, 237, 0.25); }
 html[data-theme="light"] .sol-visual__image { border-color: rgba(54, 46, 36, 0.15); background: rgba(255, 253, 248, 0.58); }
-html[data-theme="light"] .machine-viewer { background: radial-gradient(120% 88% at 50% 10%, rgba(124, 158, 196, 0.14), transparent 62%), radial-gradient(88% 66% at 50% 100%, rgba(217, 138, 61, 0.12), transparent 60%), linear-gradient(180deg, #e8e6e1, #d7d4ce 72%); }
 
 html[data-theme="light"] .hero-overlay { background: linear-gradient(112deg, rgba(255, 255, 255, 0.88), rgba(241, 248, 253, 0.68) 50%, rgba(202, 226, 243, 0.68)); }
 html[data-theme="light"] .hero-bg { filter: grayscale(1) contrast(1.08) brightness(1.1); }
@@ -225,7 +220,6 @@ html[data-theme="light"] .hero-section .text-ink { color: var(--color-ink); }
 html[data-theme="light"] .hero-section .hero-fade { text-shadow: 0 1px 16px rgba(255, 255, 255, 0.88); }
 html[data-theme="light"] .nav-pill,
 html[data-theme="light"] .quick-nav { border-color: rgba(9, 13, 18, 0.16); background: rgba(255, 255, 255, 0.8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 30px rgba(8, 34, 56, 0.12); }
-html[data-theme="light"] .machine-card-overlay { background: linear-gradient(to bottom, rgba(247, 250, 252, 0.02) 34%, rgba(247, 250, 252, 0.88) 100%); }
 html[data-theme="light"] .precision-image-overlay { background: linear-gradient(to bottom, rgba(247, 250, 252, 0.04), rgba(225, 239, 249, 0.56)); }
 html[data-theme="light"] .quote-overlay { background: linear-gradient(100deg, rgba(247, 250, 252, 0.96) 8%, rgba(235, 245, 252, 0.79) 55%, rgba(202, 226, 243, 0.82) 100%); }
 html[data-theme="light"] .scroll-progress { background: rgba(9, 13, 18, 0.09); }
@@ -237,10 +231,8 @@ html[data-theme="light"] .tech-grid { background-image: linear-gradient(rgba(18,
 html[data-theme="light"] .grain { opacity: 0.025; mix-blend-mode: multiply; }
 html[data-theme="light"] .img-vignette::after { box-shadow: inset 0 0 110px rgba(231, 242, 250, 0.5), inset 0 0 32px rgba(255, 255, 255, 0.34); }
 html[data-theme="light"] .sol-visual__image { border-color: rgba(9, 13, 18, 0.15); background: rgba(255, 255, 255, 0.72); }
-html[data-theme="light"] .machine-viewer { background: radial-gradient(120% 88% at 50% 10%, rgba(0, 118, 200, 0.28), transparent 62%), radial-gradient(88% 66% at 50% 100%, rgba(9, 13, 18, 0.11), transparent 60%), linear-gradient(180deg, #f6fbff, #dcebf5 72%); }
 
 /* Let the machine blue lead the visual rhythm, not just the small text accents. */
-html[data-theme="light"] .range-scan,
 html[data-theme="light"] .prec-scan,
 html[data-theme="light"] .quote-scan { background: linear-gradient(90deg, transparent, rgba(0, 118, 200, 0.16), rgba(0, 118, 200, 0.46), transparent); mix-blend-mode: multiply; }
 html[data-theme="light"] .prec-scan { background: linear-gradient(to bottom, transparent, rgba(0, 118, 200, 0.46), transparent); }
@@ -269,7 +261,6 @@ html[data-theme="light"] .theme-toggle { border-color: rgba(9, 13, 18, 0.2); bac
 html[data-theme="light"] .theme-toggle__track { background: rgba(0, 118, 200, 0.22); }
 html[data-theme="light"] .theme-toggle__thumb { transform: translateX(1rem); background: #0076c8; color: #ffffff; }
 
-.range-scan,
 .prec-scan,
 .quote-scan {
   pointer-events: none;
@@ -316,17 +307,10 @@ html[data-theme="light"] .theme-toggle__thumb { transform: translateX(1rem); bac
     box-shadow: 0 8px 22px rgba(20, 17, 13, 0.08);
   }
 
-  .range-row:hover .img-mono {
-    transform: scale(1.08);
-  }
 
-  .range-row:hover h3 {
-    color: var(--color-ink);
-  }
 }
 
-button svg,
-.range-row .img-mono {
+button svg {
   transition: transform 650ms cubic-bezier(.16,1,.3,1);
 }
 
@@ -922,91 +906,23 @@ a.nav-cta:active {
   }
 }
 
-/* ---------- Machine viewer (isolated test surface) ---------- */
+/* Contact controls retain the site palette and remain usable with touch/keyboard. */
+.contact-cta:focus-visible, .quote-form :is(input, textarea, select, button):focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 4px;
+}
+.quote-form :is(input:not([type="checkbox"]), textarea, select) { font-size: 16px; min-height: 44px; }
+.quote-form { color-scheme: light; }
+.quote-form:focus-within { opacity: 1 !important; }
+.contact-cta { overflow-wrap: anywhere; }
 
-/*
- * The default position lives in `base` so a caller's own positioning utility
- * (e.g. `absolute inset-0`) still wins. Unlayered rules beat Tailwind's layered
- * utilities at any specificity, and when this overrode `absolute` the viewer
- * collapsed to 0 height — which stops react-three-fiber from ever creating its
- * root, so no model is ever requested.
- */
-@layer base {
-  .machine-viewer {
-    position: relative;
-  }
+.floating-whatsapp {
+  position: fixed;
+  z-index: 70;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
-.machine-viewer {
-  overflow: hidden;
-  background:
-    radial-gradient(120% 88% at 50% 10%, rgba(124, 158, 196, 0.09), transparent 62%),
-    radial-gradient(88% 66% at 50% 100%, rgba(217, 138, 61, 0.06), transparent 60%),
-    linear-gradient(180deg, #141416, #0d0d0e 72%);
-}
-
-/* Cross-fade when the selected machine changes. */
-.machine-viewer-stage {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 220ms ease;
-}
-
-.machine-viewer-stage[data-visible="true"] {
-  opacity: 1;
-}
-
-/*
- * `pan-y` hands vertical one-finger drags back to the page so the viewer never traps
- * scrolling; horizontal drags orbit and two-finger pinches dolly.
- */
-.machine-viewer canvas {
-  display: block;
-  touch-action: pan-y;
-  cursor: grab;
-}
-
-.machine-viewer canvas:active {
-  cursor: grabbing;
-}
-
-.viewer-loader {
-  position: absolute;
-  inset: auto 0 1.25rem 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-
-.viewer-loader-track {
-  display: block;
-  width: 72px;
-  height: 1px;
-  overflow: hidden;
-  background: rgba(242, 240, 236, 0.12);
-}
-
-.viewer-loader-track span {
-  display: block;
-  width: 40%;
-  height: 100%;
-  background: var(--color-amber);
-  animation: viewer-loader-sweep 1.5s ease-in-out infinite;
-}
-
-@keyframes viewer-loader-sweep {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(250%); }
-}
-
-.viewer-message {
-  position: absolute;
-  inset: auto 0 1.25rem 0;
-  padding: 0 1rem;
-  text-align: center;
-  color: #e0894a;
-  word-break: break-all;
-}
+/* Keep the hero scroll cue and the last footer line clear of the chat button. */
+.hero-fade.scroll-cue { right: 6.5rem; }
+#contact { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }

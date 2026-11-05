@@ -149,69 +149,6 @@ export const MLP_SPEC_NOTES: string[] = [
   "Specifications are subject to change without notice.",
 ];
 
-export interface RangeMachine {
-  index: string;
-  name: string;
-  desc: string;
-  meta: string;
-  image: string;
-  /** GLB served from /public/models — the interactive viewer source. */
-  model: string;
-  /**
-   * glTF node / mesh / material names hidden at runtime so the baked studio
-   * floor never appears in the viewer. The GLB itself is never modified.
-   */
-  hiddenNodes?: string[];
-  /** Overrides the generated "INDEX nn" caption. */
-  tag?: string;
-}
-
-export const RANGE_MACHINES: RangeMachine[] = [
-  {
-    index: "01",
-    name: "Single Side Lapping Machine",
-    desc: "A single-plate machine for lapping and polishing flat surfaces.",
-    meta: "SINGLE PLATE · LAPPING / POLISHING",
-    image: "/images/machine-single-side.jpg",
-    model: "/models/single_side_lapping_machine.glb",
-    hiddenNodes: ["STUDIO_FLOOR", "STUDIO_FLOOR_mesh", "MAT_STUDIO_FLOOR"],
-  },
-  {
-    index: "02",
-    name: "Tabletop Lapping Machine",
-    desc: "A tabletop machine for lapping and polishing component surfaces.",
-    meta: "TABLETOP · LAPPING / POLISHING",
-    image: "/images/machine-tabletop.jpg",
-    model: "/models/tabletop_lapping_machine_v2.glb",
-  },
-  {
-    index: "03",
-    name: "Flat Lapping Machine",
-    desc: "Flat-surface lapping using loose abrasive at low speed.",
-    meta: "FLAT SURFACE LAPPING",
-    image: "/images/machine-flat.jpg",
-    model: "/models/flat_lapping_machine.glb",
-    hiddenNodes: ["FLM_StudioFloor", "FLM_MAT_STUDIO_FLOOR"],
-  },
-  {
-    index: "04",
-    name: "Double Sided Lapping Machine",
-    desc: "Laps and polishes both sides of metal or non-metal components.",
-    meta: "DOUBLE-SIDED · LAPPING / POLISHING",
-    image: "/images/machine-double-sided.png",
-    model: "/models/double_sided_lapping_machine.glb",
-    hiddenNodes: ["DSL_StudioFloor", "DSL_StudioFloor_mesh", "DSL_MAT_STUDIO_BG"],
-  },
-  {
-    index: "05",
-    name: "Pneumatic Lapping Machine",
-    desc: "A pneumatic lapping machine for producing finished surfaces.",
-    meta: "PNEUMATIC LAPPING MACHINE",
-    image: "/images/machine-pneumatic.jpg",
-    model: "/models/pneumatic_lift_lapping_machine.glb",
-  },
-];
-
 /* PROOF_STATS was removed in the quote/footer pass. The official About Us page
    now supports 2002, but the old "20+ Export Countries" figure remains
    unsupported: the verified source names ten international markets. The rail

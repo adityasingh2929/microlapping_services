@@ -40,6 +40,8 @@ function formatEnquiry(enquiry: ValidatedEnquiry) {
     "Machine / application: " +
       (enquiry.machineApplication ?? "Not supplied"),
     "",
+    "Quantity: " + (enquiry.quantity ?? "Not supplied"),
+    "Preferred contact: " + (enquiry.preferredContact ?? "No preference"),
     "Requirements:",
     enquiry.requirements ?? "Not supplied",
     "",
@@ -91,10 +93,15 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.ENQUIRY_FROM_EMAIL;
-  const recipient = process.env.ENQUIRY_RECIPIENT_EMAIL;
+  const recipient = process.env.QUOTE_EMAIL || process.env.ENQUIRY_RECIPIENT_EMAIL;
   if (!apiKey || !from || !recipient) {
     console.error("[enquiries] Email delivery is not configured.");
     return json({ ok: false, error: "DELIVERY_UNAVAILABLE" }, 503);
+  }
+
+  const idempotencyKey = request.headers.get("idempotency-key");
+  if (!idempotencyKey || !/^[a-f0-9-]{36}$/i.test(idempotencyKey)) {
+    return json({ ok: false, error: "INVALID_REQUEST" }, 400);
   }
 
   const subjectDetail = validated.data.machineApplication
@@ -113,7 +120,7 @@ export async function POST(request: Request) {
       replyTo: validated.data.email,
       subject,
       text: formatEnquiry(validated.data),
-    });
+    }, { idempotencyKey: `enquiry/${idempotencyKey}` });
 
     if (error || !data?.id) {
       console.error("[enquiries] Resend did not accept the enquiry.");

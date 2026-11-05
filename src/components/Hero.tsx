@@ -9,7 +9,6 @@ import {
 import Image from "next/image";
 import { ArrowDown, ArrowRight, Search } from "lucide-react";
 import { gsap } from "@/lib/gsap";
-import ThemeToggle from "@/components/ThemeToggle";
 
 /**
  * Top-level navigation. Restrained by design — deeper destinations live in the
@@ -36,7 +35,7 @@ const QUICK_NAV_LINKS: { label: string; href: string }[] = [
   { label: "Global Reach", href: "#reach" },
   { label: "Exhibitions", href: "#exhibitions" },
   { label: "Resources", href: "#resources" },
-  { label: "Get a Quote", href: "#quote" },
+  { label: "Request a Quote", href: "#quote" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -265,7 +264,6 @@ export default function Hero() {
         </nav>
 
         <div className="flex items-center justify-self-end gap-2">
-          <ThemeToggle />
           <div
             aria-label="Micro"
             className="flex min-h-12 items-center rounded-full border border-card-line/60 bg-card px-5 py-2.5"
@@ -299,17 +297,17 @@ export default function Hero() {
           </p>
           <div className="hero-fade mt-8 flex items-center gap-6 will-anim md:mt-9 md:gap-7">
             <a
-              href="#machines"
+              href="#quote"
               className="cta-primary group flex items-center gap-3 rounded-full bg-amber px-7 py-3.5 text-[15px] font-semibold text-bg md:px-8 md:py-4 md:text-base"
             >
-              View all machines
+              Request a Quote
               <ArrowRight size={17} aria-hidden className="cta-arrow" />
             </a>
             <a
-              href="#quote"
+              href="#machines"
               className="py-3.5 text-[15px] text-ink underline-offset-4 transition-colors hover:text-amber hover:underline md:py-4 md:text-base"
             >
-              Send an Enquiry
+              View all machines
             </a>
           </div>
         </div>

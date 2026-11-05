@@ -5,6 +5,8 @@ import SmoothScroll from "@/components/SmoothScroll";
 import Atmosphere from "@/components/Atmosphere";
 import StoryScroll from "@/components/StoryScroll";
 import "./globals.css";
+import { ContactProvider, FloatingWhatsApp } from "@/components/ContactCTA";
+import { defaultContact } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Amardeep — Precision Lapping & Polishing Machines",
@@ -16,14 +18,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try { var theme = localStorage.getItem("amardeep-theme") === "light" ? "light" : "dark"; document.documentElement.dataset.theme = theme; document.documentElement.style.colorScheme = theme; } catch (e) {}`,
-          }}
-        />
-      </head>
+    <html lang="en" data-theme="light" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="bg-bg text-ink font-sans antialiased">
         <a
           href="#main"
@@ -31,7 +26,14 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <SmoothScroll>{children}</SmoothScroll>
+        <ContactProvider contact={{
+          phone: process.env.COMPANY_PHONE_NUMBER?.trim() || defaultContact.phone,
+          email: process.env.COMPANY_EMAIL?.trim() || defaultContact.email,
+          whatsapp: process.env.COMPANY_WHATSAPP_NUMBER?.trim() || "",
+        }}>
+          <SmoothScroll>{children}</SmoothScroll>
+          <FloatingWhatsApp />
+        </ContactProvider>
         {/* Drives the story scenes in sections 03-09. */}
         <StoryScroll />
         <Atmosphere />

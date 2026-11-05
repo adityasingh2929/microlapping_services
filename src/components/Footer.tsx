@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
+import { ContactOptions } from "./ContactCTA";
+import { trackContact } from "@/lib/analytics";
 import { CONTACTS, SOCIAL_LINKS } from "@/lib/data";
 
 /**
@@ -99,13 +101,15 @@ export default function Footer() {
           {/* Talk to us */}
           <div className="footer-reveal">
             <h2 className={headClass}>CONTACT</h2>
+            <a href="#quote" className="mt-4 inline-flex min-h-11 items-center text-amber underline">Request a Quote</a>
+            <ContactOptions />
             <ul className="mt-3 space-y-3.5">
               {CONTACTS.people.map((person) => (
                 <li key={person.phoneHref}>
                   <span className="block text-[13.5px] text-dim">
                     {person.name}
                   </span>
-                  <a href={`tel:${person.phoneHref}`} className={linkClass}>
+                  <a onClick={() => trackContact("phone_clicked")} href={`tel:${person.phoneHref}`} className={linkClass}>
                     {person.phone}
                   </a>
                 </li>
@@ -114,7 +118,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5">
               {CONTACTS.emails.map((email) => (
                 <li key={email}>
-                  <a href={`mailto:${email}`} className={linkClass}>
+                  <a onClick={() => trackContact("email_clicked")} href={`mailto:${email}`} className={linkClass}>
                     {email}
                   </a>
                 </li>

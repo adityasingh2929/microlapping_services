@@ -9,9 +9,11 @@ export interface EnquiryPayload {
   name: string;
   company?: string;
   email: string;
-  phone?: string;
+  phone: string;
   machineApplication?: string;
-  requirements?: string;
+  requirements: string;
+  quantity?: string;
+  preferredContact?: string;
   consent: true;
   enquiryType: EnquiryType;
   honeypot?: string;
@@ -37,6 +39,8 @@ const LIMITS = {
   machineApplication: 200,
   requirements: 4000,
   honeypot: 200,
+  quantity: 7,
+  preferredContact: 20,
 } as const;
 
 const ALLOWED_KEYS = new Set<keyof EnquiryPayload>([
@@ -49,6 +53,8 @@ const ALLOWED_KEYS = new Set<keyof EnquiryPayload>([
   "consent",
   "enquiryType",
   "honeypot",
+  "quantity",
+  "preferredContact",
 ]);
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -109,15 +115,21 @@ export function validateEnquiryPayload(
   const name = readText(input, "name", true, errors);
   const company = readText(input, "company", false, errors);
   const email = readText(input, "email", true, errors);
-  const phone = readText(input, "phone", false, errors);
+  const phone = readText(input, "phone", true, errors);
   const machineApplication = readText(
     input,
     "machineApplication",
     false,
     errors
   );
-  const requirements = readText(input, "requirements", false, errors);
+  const requirements = readText(input, "requirements", true, errors);
   const honeypot = readText(input, "honeypot", false, errors);
+
+  const quantity = readText(input, "quantity", false, errors);
+  const preferredContact = readText(input, "preferredContact", false, errors);
+  if (quantity && !/^[1-9]\d{0,5}$/.test(quantity)) errors.quantity = "Enter a whole quantity between 1 and 999999.";
+  if (preferredContact && !["email", "phone", "whatsapp"].includes(preferredContact)) errors.preferredContact = "Choose email, phone or WhatsApp.";
+  if (phone && (!/^[+\d\s().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))) errors.phone = "Enter a valid phone number including country code.";
 
   if (email && !EMAIL_PATTERN.test(email)) {
     errors.email = "Enter a valid email address.";
@@ -134,7 +146,7 @@ export function validateEnquiryPayload(
     errors.enquiryType = "Invalid enquiry type.";
   }
 
-  if (Object.keys(errors).length > 0 || !name || !email) {
+  if (Object.keys(errors).length > 0 || !name || !email || !phone || !requirements) {
     return { ok: false, errors };
   }
 
@@ -144,9 +156,11 @@ export function validateEnquiryPayload(
       name,
       ...(company ? { company } : {}),
       email,
-      ...(phone ? { phone } : {}),
+      phone,
       ...(machineApplication ? { machineApplication } : {}),
-      ...(requirements ? { requirements } : {}),
+      requirements,
+      ...(quantity ? { quantity } : {}),
+      ...(preferredContact ? { preferredContact } : {}),
       consent: true,
       enquiryType: input.enquiryType as EnquiryType,
       ...(honeypot ? { honeypot } : {}),

@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "public/showcase/model-viewer.min.js",
+    "public/showcase/draco/*.js",
     "next-env.d.ts",
   ]),
 ]);
