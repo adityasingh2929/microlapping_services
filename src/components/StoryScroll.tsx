@@ -106,9 +106,10 @@ export default function StoryScroll({ children }: { children: React.ReactNode })
   useEffect(() => {
     gsap.registerPlugin(Observer);
 
-    const host = root.current;
+    const hostElement = root.current;
     const stageElement = stage.current;
-    if (!host || !stageElement) return;
+    if (!hostElement || !stageElement) return;
+    const host: HTMLDivElement = hostElement;
 
     const panels = Array.from(stageElement.querySelectorAll<HTMLElement>(":scope > section"));
     if (panels.length !== 3) {
@@ -588,7 +589,7 @@ export default function StoryScroll({ children }: { children: React.ReactNode })
           className="story-motion"
           aria-pressed={animated}
           onClick={() => {
-            motion.current = !media.matches && !motion.current;
+            motion.current = !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !motion.current;
             motionPreference.current = motion.current ? "on" : "off";
             setAnimated(motion.current);
             try {

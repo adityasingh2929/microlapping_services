@@ -44,7 +44,7 @@ export default function StoryPair({ children }: { children: ReactNode }) {
       let scrollEndHandler: (() => void) | undefined;
       let anchorHandler: ((event: MouseEvent) => void) | undefined;
       let measureFrame = 0;
-      let wheelQuietTimer: ReturnType<typeof window.setTimeout> | undefined;
+      let wheelQuietTimer: number | undefined;
       let wheelBurstKnown = false;
       let wheelBurstAllowed = false;
       let busy = false;
