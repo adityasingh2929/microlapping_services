@@ -30,12 +30,9 @@ export default function Applications() {
       id="applications"
       data-scene
       aria-labelledby="applications-title"
-      className="story-scene border-t border-line bg-bg2"
+      className="story-scene border-t border-line"
     >
       {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
-      <div aria-hidden data-scene-env className="story-scene__env">
-        <div data-scene-glow className="story-scene__glow" />
-      </div>
       {/* STAGE — no image here, so the scene stays a single plane. */}
       <div
         data-scene-stage

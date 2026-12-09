@@ -15,10 +15,10 @@
 .machine-showcase {
   --paper: #f8f8f4;
   --stage: #eeefec;
-  --ink: #242d30;
-  --muted: #626b6c;
+  --ink: #172b34;
+  --muted: #354a53;
   --line: #d5d9d6;
-  --red: #b3312d;
+  --red: #8f2927;
   --pad: clamp(24px,5.2vw,88px);
 }
 
@@ -28,7 +28,7 @@
 
 .machine-showcase {
   margin: 0;
-  background: var(--paper);
+  background: transparent;
   color: var(--ink);
   font: 16px/1.6 'DM Sans',sans-serif;
 }
@@ -155,7 +155,7 @@
   position: relative;
   z-index: 61;
   isolation: isolate;
-  background: var(--stage);
+  background: transparent;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -439,7 +439,7 @@
 }
 
 .machine-showcase .specifications {
-  background: var(--stage);
+  background: transparent;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12%;
@@ -728,3 +728,16 @@
 .machine-showcase { color-scheme: light; position: relative; }
 .machine-showcase model-viewer { position: relative; display: block; }
 .machine-showcase .text-link { border-bottom: 1px solid var(--ink); }
+
+/* Readable machine specifications and captions over the shared workshop. */
+.machine-showcase { font-weight: 500; color: #243841; }
+.machine-showcase :is(h2, h3), .machine-showcase .machine-title { color: var(--ink); font-weight: 700; }
+.machine-showcase :is(.intro, .detail-copy p, .specifications p:not(.eyebrow), .section-heading p:last-child, dl>div) { font-size: 16px; line-height: 1.65; }
+.machine-showcase :is(.hero-meta, .spec-strip span, .eyebrow, .detail-copy>span, .machine-picker button span span) { font-size: 13px; color: var(--muted); font-weight: 500; }
+.machine-showcase :is(.text-link, .machine-picker button) { font-weight: 600; }
+.machine-showcase .spec-strip strong { font-weight: 650; }
+.machine-showcase :is(.viewer-caption, .viewer-status, .spec-strip>p) { font-size: 14px; }
+.machine-showcase :is(.intro, .detail-copy, .specifications dl, .specifications p, .section-heading p, .hero-meta, .spec-strip) { background-color: rgb(252 251 248 / 55%); }
+@media (min-width: 768px) {
+  .machine-showcase :is(.intro, .detail-copy p, .specifications p:not(.eyebrow), .section-heading p:last-child, dl>div) { font-size: 18px; }
+}

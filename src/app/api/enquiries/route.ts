@@ -1,3 +1,4 @@
+import { PRODUCTS } from "@/lib/products";
 import { Resend } from "resend";
 import { validateEnquiryPayload, type ValidatedEnquiry } from "@/lib/enquiry";
 
@@ -42,6 +43,9 @@ function formatEnquiry(enquiry: ValidatedEnquiry) {
     "",
     "Quantity: " + (enquiry.quantity ?? "Not supplied"),
     "Preferred contact: " + (enquiry.preferredContact ?? "No preference"),
+    "Selected products:",
+    ...(enquiry.items?.map(item => `${PRODUCTS.find(product => product.id === item.id)!.name} [${item.id}] — Quantity: ${item.quantity}`) ?? ["None selected"]),
+    "",
     "Requirements:",
     enquiry.requirements ?? "Not supplied",
     "",

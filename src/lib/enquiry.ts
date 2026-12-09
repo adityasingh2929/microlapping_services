@@ -1,3 +1,4 @@
+import { PRODUCTS, normalizeQuote, type QuoteItem } from "./products";
 export const ENQUIRY_TYPES = [
   "general-enquiry",
   "machine-specific-quote",
@@ -6,6 +7,7 @@ export const ENQUIRY_TYPES = [
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
 
 export interface EnquiryPayload {
+  items?: QuoteItem[];
   name: string;
   company?: string;
   email: string;
@@ -44,6 +46,7 @@ const LIMITS = {
 } as const;
 
 const ALLOWED_KEYS = new Set<keyof EnquiryPayload>([
+  "items",
   "name",
   "company",
   "email",
@@ -112,6 +115,10 @@ export function validateEnquiryPayload(
     }
   }
 
+  const items = normalizeQuote(input.items);
+  if (input.items !== undefined && (!Array.isArray(input.items) || items.length !== input.items.length || input.items.some(item => !isRecord(item) || Object.keys(item).some(key => !["id", "quantity"].includes(key))) || items.length > PRODUCTS.length)) {
+    errors.items = "Choose valid products with whole quantities between 1 and 9999, without duplicates.";
+  }
   const name = readText(input, "name", true, errors);
   const company = readText(input, "company", false, errors);
   const email = readText(input, "email", true, errors);
@@ -153,6 +160,7 @@ export function validateEnquiryPayload(
   return {
     ok: true,
     data: {
+      ...(items.length ? { items } : {}),
       name,
       ...(company ? { company } : {}),
       email,

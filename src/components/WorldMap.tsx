@@ -1,5 +1,7 @@
 "use client";
 
+import ExportRoutes from "./ExportRoutes";
+
 import { useMemo } from "react";
 
 /**
@@ -127,6 +129,7 @@ export default function WorldMap({
   activeMarker?: string | null;
   onActiveMarkerChange?: (code: string | null) => void;
 }) {
+  const points = useMemo(() => markers.map(({ code, lon, lat }) => ({ code, x: lon, y: -lat })), [markers]);
   const dots = useMemo(() => {
     const out: { x: number; y: number }[] = [];
     for (let lat = LAT_TOP; lat >= LAT_BOTTOM; lat -= STEP) {
@@ -142,7 +145,7 @@ export default function WorldMap({
   return (
     <svg
       viewBox={`-180 ${-LAT_TOP} 360 ${LAT_TOP - LAT_BOTTOM}`}
-      role="img"
+      role="group"
       aria-label={label}
       className={className}
     >
@@ -152,12 +155,14 @@ export default function WorldMap({
         ))}
       </g>
 
+      <ExportRoutes points={points} originCode="IN" />
       <g>
         {markers.map((m) => {
           const selected = activeMarker === m.code;
           return (
             <g
               key={m.code}
+              data-marker={m.code}
               className="wm-marker cursor-pointer outline-none"
               role="button"
               tabIndex={0}
@@ -175,6 +180,7 @@ export default function WorldMap({
                 }
               }}
             >
+              <circle cx={m.lon} cy={-m.lat} r="3.5" fill="transparent" pointerEvents="all" />
               {m.home || selected ? (
                 <circle
                   cx={m.lon}
@@ -190,14 +196,16 @@ export default function WorldMap({
                 cx={m.lon}
                 cy={-m.lat}
                 r={m.home || selected ? 2.9 : 2}
-                className="fill-amber"
+                className="map-marker-dot fill-amber"
               />
               {selected ? (
                 <text
                   x={m.lon}
                   y={-m.lat - (m.home ? 8 : 5)}
                   textAnchor="middle"
-                  className="fill-ink text-[6px] font-medium"
+                  pointerEvents="none"
+                  className="map-marker-label fill-ink text-[6px] font-semibold"
+                  stroke="var(--color-bg)" strokeWidth="2" paintOrder="stroke"
                 >
                   {m.name}
                 </text>

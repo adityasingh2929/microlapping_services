@@ -1,8 +1,35 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Lenis from "lenis";
-import { gsap } from "@/lib/gsap";
+
+/**
+ * Native document scrolling.
+ *
+ * This component deliberately does not create a Lenis instance, intercept
+ * wheel/touch input, pin sections, or replace the browser scrollbar. The
+ * browser owns all normal page scrolling. The small helpers remain exported
+ * so the now-unmounted legacy StoryScroll component still type-checks if it
+ * remains in the project.
+ */
+export function setPresentationScroll(top: number) {
+  window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+}
+
+export function holdPresentationScroll() {
+  // Native page scrolling is never locked by the site-level scroll wrapper.
+  return () => {};
+}
+
+export function scrollPresentationTo(top: number) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({
+    top: Math.max(0, top),
+    behavior: reducedMotion ? "auto" : "smooth",
+  });
+
+  // Return an interruption handler for compatibility with the old controller.
+  return () => window.scrollTo({ top: window.scrollY, behavior: "auto" });
+}
 
 export default function SmoothScroll({
   children,
@@ -12,67 +39,49 @@ export default function SmoothScroll({
   const progress = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-    const lenis = new Lenis({
-      duration: 1.35,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-    });
+    const updateProgress = () => {
+      const documentHeight = document.documentElement.scrollHeight;
+      const scrollableHeight = Math.max(0, documentHeight - window.innerHeight);
+      const fraction = scrollableHeight > 0
+        ? Math.min(1, Math.max(0, window.scrollY / scrollableHeight))
+        : 0;
 
-    // Keep every in-page journey on the same easing curve. Native anchor jumps
-    // fight Lenis and can make the pinned range feel abrupt.
-    const onAnchorClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
-        return;
+      if (progress.current) {
+        progress.current.style.transform = `scaleX(${fraction})`;
       }
-      const target = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
-      const href = target?.getAttribute("href");
-      if (!href || href === "#") return;
-      const destination = document.querySelector(href);
-      if (!(destination instanceof HTMLElement)) return;
-
-      event.preventDefault();
-      history.replaceState(null, "", href);
-      lenis.scrollTo(destination, { duration: 1.05, offset: 0 });
     };
 
-    document.addEventListener("click", onAnchorClick);
-    const onQuoteMachine = () => {
-      const quote = document.querySelector("#quote");
-      if (quote instanceof HTMLElement) lenis.scrollTo(quote, { duration: 1.05, offset: 0 });
+    const scrollToQuote = () => {
+      const quote = document.querySelector<HTMLElement>("#quote");
+      if (!quote) return;
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      quote.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
     };
-    window.addEventListener("amardeep:quote-machine", onQuoteMachine);
-    const progressTween = gsap.to(progress.current, {
-      scaleX: 1,
-      ease: "none",
-      scrollTrigger: {
-        start: 0,
-        end: "max",
-        scrub: 0.7,
-      },
-    });
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    window.addEventListener("amardeep:quote-machine", scrollToQuote);
+
+    // Keep the progress indicator accurate as images and content finish loading.
+    const resizeObserver = new ResizeObserver(updateProgress);
+    resizeObserver.observe(document.body);
+    updateProgress();
+
     return () => {
-      cancelAnimationFrame(rafId);
-      document.removeEventListener("click", onAnchorClick);
-      window.removeEventListener("amardeep:quote-machine", onQuoteMachine);
-      progressTween.scrollTrigger?.kill();
-      progressTween.kill();
-      lenis.destroy();
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+      window.removeEventListener("amardeep:quote-machine", scrollToQuote);
+      resizeObserver.disconnect();
     };
   }, []);
 
   return (
     <>
-      <div className="scroll-progress" aria-hidden>
+      <div className="scroll-progress" aria-hidden="true">
         <span ref={progress} />
       </div>
       {children}

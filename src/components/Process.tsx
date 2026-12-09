@@ -1,80 +1,25 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { ArrowRight } from "lucide-react";
-import { gsap } from "@/lib/gsap";
+import CrossfadeGallery from "./CrossfadeGallery";
+import { ArrowRight, Plus } from "lucide-react";
 import { PROCESS_STEPS } from "@/lib/data";
 
-/**
- * 06 — ENGINEERING & QUALITY.
- *
- * Answers "how do you make and support this?" with one idea: the same company
- * designs it, makes it, checks it and stands behind it.
- *
- * The six steps are iterated from PROCESS_STEPS so the set and its order stay
- * data-driven. PLAIN holds the everyday-language sentence shown for each step;
- * the approved `description` it replaces is quoted above it so the wording
- * stays checkable. Nothing here adds a capability the data does not state.
- */
-const PLAIN: Record<string, string> = {
-  // "Engineering design is handled in-house."
-  design: "Design is handled under our own roof.",
-  // "Machines, lapping plates, conditioning rings and fixtures are manufactured
-  //  at the Ahmedabad works."
-  manufacturing: "We make the machines and their tooling at our own works.",
-  // "Machines are quality checked before dispatch."
-  "quality-control": "We check machines before dispatch.",
-  // "Calibration facilities are maintained in-house."
-  calibration: "Calibration is handled in-house.",
-  // "Machines are tested before dispatch."
-  testing: "Machines are tested before dispatch.",
-  // "Employee training and development supports familiarity with new technology."
-  training: "We train our own team as technology changes.",
-};
+const PROCESS_IMAGES = [
+  { src: "/images/workshop/engineering/j.jpeg", alt: "Grey lapping machine with three conditioning rings, coolant nozzles and illuminated front controls", fit: "contain" as const, position: "50% 50%" },
+  { src: "/images/workshop/engineering/p.jpeg", alt: "Pneumatic lapping machine with blue air lines beneath the yellow workshop crane", fit: "contain" as const, position: "50% 50%" },
+  { src: "/images/workshop/engineering/t.jpeg", alt: "Grey and blue lapping machines and control consoles beside the workshop stairs", fit: "contain" as const, position: "50% 50%" },
+  { src: "/images/workshop/engineering/x.jpeg", alt: "Elevated view of conditioning rings and a control console with a pneumatic lapping machine behind", fit: "contain" as const, position: "50% 50%" },
+  { src: "/images/workshop/engineering/y.jpeg", alt: "Lapping machine with upright controls and boxed inspection tools beside the stairs", fit: "contain" as const, position: "50% 50%" },
+  { src: "/images/workshop/engineering/z.jpeg", alt: "Lapping machine with three conditioning rings beneath the overhead crane hook", fit: "contain" as const, position: "50% 50%" },
+];
 
 export default function Process() {
-  const root = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        // Kept, but scrubbed rather than played once: the rail draws itself as
-        // the path rises through the viewport and undraws on the way back up,
-        // so it is a function of scroll position like everything else. It is a
-        // decorative hairline the scene system never writes to.
-        gsap.fromTo(
-          ".proc-rail",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".proc-list",
-              start: "top 88%",
-              end: "top 52%",
-              scrub: 0.8,
-            },
-          }
-        );
-      }, root);
-      return () => ctx.revert();
-    });
-    return () => mm.revert();
-  }, []);
-
   return (
     <section
-      ref={root}
       id="process"
       data-scene
       aria-labelledby="process-title"
-      className="story-scene border-t border-line bg-bg"
+      className="story-scene border-t border-line"
     >
       {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
-      <div aria-hidden data-scene-env className="story-scene__env">
-        <div data-scene-glow className="story-scene__glow" />
-      </div>
       {/* STAGE — no image here; the drawn rail is the only depth cue. */}
       <div
         data-scene-stage
@@ -95,42 +40,25 @@ export default function Process() {
           </p>
         </div>
 
-        {/* The path: one hairline with six marks on it. */}
-        <div className="relative mt-12 lg:mt-16">
-          <span
-            aria-hidden
-            className="proc-rail absolute left-0 top-0 hidden h-px w-full origin-left bg-amber/35 lg:block"
-          />
-          <ol className="proc-list grid gap-y-9 lg:grid-cols-6 lg:gap-y-0">
-            {PROCESS_STEPS.map((step) => (
-              <li
-                key={step.id}
-                className="proc-step relative border-t border-line pt-6 lg:pr-6"
-              >
-                <span
-                  aria-hidden
-                  className="absolute left-0 top-0 h-[3px] w-[3px] -translate-y-[1px] bg-amber"
-                />
-                <p className="mono-label text-[11px] tracking-[0.15em] text-amber">
-                  {step.index}
-                </p>
-                <h3 className="mt-3 text-base font-semibold tracking-[-0.01em]">
-                  {step.title}
-                </h3>
-                <p className="mt-2 max-w-[34ch] text-xs leading-relaxed text-dim">
-                  {PLAIN[step.id] ?? step.description}
-                </p>
-              </li>
+        <div className="mt-9 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+          <CrossfadeGallery images={PROCESS_IMAGES} neutral caption="Inside the Ahmedabad works" />
+          <div className="border-t border-line">
+            {PROCESS_STEPS.map((step, index) => (
+              <details key={step.id} name="engineering-capabilities" open={index === 0} className="group border-b border-line">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 py-3 hover:text-amber [&::-webkit-details-marker]:hidden">
+                  <span className="mono-label text-xs tracking-widest text-amber">{step.index}</span>
+                  <span className="text-lg font-semibold group-open:text-amber">{step.title}</span>
+                  <Plus size={18} aria-hidden className="ml-auto shrink-0 text-dim group-open:rotate-45 motion-safe:transition-transform" />
+                </summary>
+                <p className="max-w-[54ch] pl-8 pr-5 pb-5 text-sm leading-relaxed text-dim">{step.description}</p>
+              </details>
             ))}
-          </ol>
+          </div>
         </div>
 
         {/* Into 07 */}
         <div className="proc-outro mt-12 lg:mt-16">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-[48ch] text-sm leading-relaxed text-dim">
-              Design, manufacturing, quality control and calibration stay under one roof.
-            </p>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-end">
             <a
               href="#company"
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { gsap } from "@/lib/gsap";
 import ExhibitionCarousel from "@/components/ExhibitionCarousel";
 import WorldMap, { type MapMarker } from "@/components/WorldMap";
 import IndiaMap, { INDIA_MAP_MARKERS } from "@/components/IndiaMap";
@@ -51,10 +50,10 @@ const DOMESTIC_CITY_COLUMNS = [
 ] as const;
 
 export default function Reach() {
-  const root = useRef<HTMLElement>(null);
   const [mapView, setMapView] = useState<"international" | "domestic">(
     "international"
   );
+  const [mapReplay, setMapReplay] = useState(0);
   const [activeMarker, setActiveMarker] = useState<string | null>(null);
   const [activeDomesticMarker, setActiveDomesticMarker] = useState<string | null>(
     null
@@ -81,48 +80,14 @@ export default function Reach() {
     CONTACTS.address.oneLine
   )}`;
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        // Kept, but scrubbed rather than played once: the destinations plot
-        // themselves onto the map as it rises and unplot on the way back up, so
-        // they are a function of scroll position like everything else. They are
-        // SVG marks inside the map, never an element the scene system writes to.
-        gsap.fromTo(
-          ".wm-marker",
-          { opacity: 0, scale: 0.4, transformOrigin: "center" },
-          {
-            opacity: 1,
-            scale: 1,
-            ease: "none",
-            stagger: 0.35,
-            scrollTrigger: {
-              trigger: ".reach-world",
-              start: "top 84%",
-              end: "top 46%",
-              scrub: 0.9,
-            },
-          }
-        );
-      }, root);
-      return () => ctx.revert();
-    });
-    return () => mm.revert();
-  }, []);
-
   return (
     <section
-      ref={root}
       id="reach"
       data-scene
       aria-labelledby="reach-title"
-      className="story-scene border-t border-line bg-bg"
+      className="story-scene border-t border-line"
     >
       {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
-      <div aria-hidden data-scene-env className="story-scene__env">
-        <div data-scene-glow className="story-scene__glow" />
-      </div>
       {/* STAGE — the whole composition moves as one. */}
       <div
         data-scene-stage
@@ -202,6 +167,7 @@ export default function Reach() {
                 tabIndex={mapView === view ? 0 : -1}
                 onClick={() => {
                   setMapView(view);
+                  if (view === mapView) setMapReplay((previous) => previous + 1);
                   setActiveMarker(null);
                   if (view === "domestic") setActiveDomesticMarker(null);
                 }}
@@ -228,6 +194,7 @@ export default function Reach() {
                 className="border border-line bg-bg2/40 p-3 sm:p-6"
               >
                 <WorldMap
+                  key={mapReplay}
                   markers={markers}
                   activeMarker={activeMarker}
                   onActiveMarkerChange={setActiveMarker}
@@ -282,6 +249,7 @@ export default function Reach() {
                 className="border border-line bg-bg2/40 p-3 sm:p-6"
               >
                 <IndiaMap
+                  key={mapReplay}
                   activeMarker={activeDomesticMarker}
                   onActiveMarkerChange={setActiveDomesticMarker}
                   className="h-auto w-full"

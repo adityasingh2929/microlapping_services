@@ -9,7 +9,8 @@ function load(file, deps = {}, env = {}) {
   vm.runInNewContext(source, { exports, require: key => { if (!(key in deps)) throw Error(`Unexpected dependency ${key}`); return deps[key]; }, process: { env }, console: { error() {} }, Response, Request, URL, TextEncoder });
   return exports;
 }
-const validation = load('src/lib/enquiry.ts');
+const products = load('src/lib/products.ts', { './showcase': load('src/lib/showcase.ts') });
+const validation = load('src/lib/enquiry.ts', { './products': products });
 const payload = { name: 'Test Buyer', email: 'buyer@example.com', phone: '+91 1234567890', requirements: 'Test requirements', consent: true, enquiryType: 'machine-specific-quote', machineApplication: 'Machine & accessories', quantity: '2', preferredContact: 'email' };
 test('validation rejects missing/invalid required fields, spam and excessive data', () => {
   assert.equal(validation.validateEnquiryPayload(payload).ok, true);
@@ -18,7 +19,7 @@ test('validation rejects missing/invalid required fields, spam and excessive dat
   }
 });
 function api(env = {}, send = async () => ({ data: { id: 'mock-id' } })) {
-  return load('src/app/api/enquiries/route.ts', { '@/lib/enquiry': validation, resend: { Resend: class { emails = { send }; } } }, env);
+  return load('src/app/api/enquiries/route.ts', { '@/lib/products': products, '@/lib/enquiry': validation, resend: { Resend: class { emails = { send }; } } }, env);
 }
 function request(body = payload, headers = {}) {
   return new Request('http://localhost/api/enquiries', { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': '12345678-1234-1234-1234-123456789abc', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
@@ -57,4 +58,19 @@ test('contact links safely encode every current machine, missing WhatsApp stays 
     assert.ok(new URL(links.contactHref('whatsapp', contact, machine.name)).searchParams.get('text').includes(machine.name));
     assert.equal(new URL(links.contactHref('email', contact, machine.name)).searchParams.get('subject'), `Enquiry - ${machine.name}`);
   }
+});
+
+test('quote selections are validated and reach the mocked email provider', async () => {
+  const items = [{ id: 'original', quantity: 2 }, { id: 'oil', quantity: 5 }];
+  const calls = [];
+  const route = api({ RESEND_API_KEY: 'mock-only', ENQUIRY_FROM_EMAIL: 'sender@example.com', QUOTE_EMAIL: 'quotes@example.com' }, async value => { calls.push(value); return { data: { id: 'mock' } }; });
+  assert.equal((await route.POST(request({ ...payload, items }))).status, 200);
+  assert.match(calls[0].text, /Micro MLP 42 - Grey \[original\] — Quantity: 2/);
+  assert.match(calls[0].text, /Lapping oil \[oil\] — Quantity: 5/);
+  for (const bad of [[{ id: 'unknown', quantity: 1 }], [{ id: 'oil', quantity: 0 }], [{ id: 'oil', quantity: 1.5 }], [...items, items[0]], [{ id: 'oil', quantity: 10000 }], 'bad']) {
+    assert.equal(validation.validateEnquiryPayload({ ...payload, items: bad }).ok, false);
+  }
+});
+test('stored quote data drops unknown, duplicate and malformed entries', () => {
+  assert.equal(JSON.stringify(products.normalizeQuote([{ id: 'oil', quantity: 3 }, { id: 'oil', quantity: 4 }, { id: 'unknown', quantity: 1 }, null])), JSON.stringify([{ id: 'oil', quantity: 3 }]));
 });

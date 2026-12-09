@@ -1,5 +1,7 @@
 "use client";
 
+import ExportRoutes from "./ExportRoutes";
+
 /**
  * India is an intentionally simplified geographic outline rather than a
  * raster trace. It is sized within the same wide map viewport as WorldMap so
@@ -53,7 +55,7 @@ export default function IndiaMap({
   return (
     <svg
       viewBox="0 0 360 134"
-      role="img"
+      role="group"
       aria-label={`Dotted map of India. ${INDIA_MAP_MARKERS.map((marker) => marker.name).join(", ")} can be focused or selected to show each city name.`}
       className={className}
     >
@@ -71,12 +73,14 @@ export default function IndiaMap({
           aria-hidden="true"
         />
 
+        <ExportRoutes points={INDIA_MAP_MARKERS} originCode="AMD" />
         <g>
           {INDIA_MAP_MARKERS.map((marker) => {
             const selected = activeMarker === marker.code;
             return (
               <g
                 key={marker.code}
+                data-marker={marker.code}
                 className="wm-marker cursor-pointer outline-none"
                 role="button"
                 tabIndex={0}
@@ -94,6 +98,7 @@ export default function IndiaMap({
                   }
                 }}
               >
+                <circle cx={marker.x} cy={marker.y} r="3.5" fill="transparent" pointerEvents="all" />
                 {selected ? (
                   <circle
                     cx={marker.x}
@@ -109,14 +114,16 @@ export default function IndiaMap({
                   cx={marker.x}
                   cy={marker.y}
                   r={selected ? 2.9 : 2}
-                  className="fill-amber"
+                  className="map-marker-dot fill-amber"
                 />
                 {selected ? (
                   <text
                     x={marker.x}
                     y={marker.y - 8}
                     textAnchor="middle"
-                    className="fill-ink text-[6px] font-medium"
+                    pointerEvents="none"
+                    className="map-marker-label fill-ink text-[6px] font-semibold"
+                    stroke="var(--color-bg)" strokeWidth="2" paintOrder="stroke"
                   >
                     {marker.name}
                   </text>

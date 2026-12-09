@@ -38,10 +38,13 @@ function loadRuntime() {
   return runtime;
 }
 
-export default function MachineViewer({ machine, retry, onRetry }: {
+export default function MachineViewer({ machine, retry, onRetry, onReady, displayOnly = false, compact = false }: {
   machine: ShowcaseMachine;
   retry: number;
+  onReady?: () => void;
   onRetry: () => void;
+  displayOnly?: boolean;
+  compact?: boolean;
 }) {
   const element = useRef<Viewer>(null);
   const [view, setView] = useState<View>("overview");
@@ -52,7 +55,7 @@ export default function MachineViewer({ machine, retry, onRetry }: {
     const viewer = element.current!;
     let active = true;
     const onProgress = (event: Event) => setProgress(Math.round((event as CustomEvent<{ totalProgress: number }>).detail.totalProgress * 100));
-    const loaded = () => setStatus("ready");
+    const loaded = () => { setStatus("ready"); if (compact) viewer.dismissPoster?.(); onReady?.(); };
     const failed = () => setStatus("error");
     viewer.addEventListener("load", loaded);
     viewer.addEventListener("error", failed);
@@ -72,7 +75,7 @@ export default function MachineViewer({ machine, retry, onRetry }: {
       viewer.removeEventListener("error", failed);
       viewer.removeEventListener("progress", onProgress);
     };
-  }, [machine, retry]);
+  }, [machine, retry, onReady, compact]);
 
   function chooseView(key: View) {
     const viewer = element.current!;
@@ -85,35 +88,36 @@ export default function MachineViewer({ machine, retry, onRetry }: {
   }
 
   return <>
+    {displayOnly && status !== "ready" && <Image className="hero-machine-fallback" unoptimized src={"/showcase/" + machine.poster} alt="" fill sizes="(max-width: 900px) 100vw, 52vw" />}
     {createElement("model-viewer", {
-      ref: element, poster: "/showcase/" + machine.poster,
-      alt: machine.name + ". Drag or use arrow keys to rotate; scroll or pinch to zoom.",
-      "camera-controls": "", "touch-action": "pan-y", "data-lenis-prevent-wheel": "",
-      "camera-orbit": presets.overview.orbit, "min-camera-orbit": "auto 15deg 38%",
+      ref: element, poster: displayOnly ? undefined : "/showcase/" + machine.poster,
+      alt: displayOnly ? machine.name : machine.name + ". Drag or use arrow keys to rotate; scroll or pinch to zoom.",
+      ...(displayOnly ? { tabIndex: -1 } : { "camera-controls": "", "touch-action": compact ? "none" : "pan-y", "data-lenis-prevent-wheel": "", ...(compact ? { "data-lenis-prevent-touch": "" } : {}) }),
+      "camera-orbit": displayOnly ? "-25deg 72deg 100%" : presets.overview.orbit, "min-camera-orbit": "auto 15deg 38%",
       "max-camera-orbit": "auto 90deg 180%", "field-of-view": "30deg",
       "environment-image": "neutral", exposure: "1", "shadow-intensity": "0.7",
       "shadow-softness": "0.8", "tone-mapping": "neutral", "interaction-prompt": "none",
       loading: "eager",
     },
-      <div slot="progress-bar" className="loading" role="status" hidden={status !== "loading"}>
+      <div slot="progress-bar" className="loading" role="status" hidden={displayOnly || status !== "loading"}>
         <span className="loader-track"><span style={{ width: progress + "%" }} /></span>
         {progress === 100 ? "Preparing your 3D view…" : "Loading machine · " + progress + "%"}
       </div>,
-      <button slot="poster" className="poster-button" aria-label={"Load " + machine.name + " in 3D"} onClick={() => element.current?.dismissPoster?.()}>
+      !displayOnly && <button slot="poster" className="poster-button" aria-label={"Load " + machine.name + " in 3D"} onClick={() => element.current?.dismissPoster?.()}>
         <Image unoptimized src={"/showcase/" + machine.poster} alt={machine.name} width={640} height={800} />
         <span>Explore in 3D <b aria-hidden>↗</b></span>
       </button>
     )}
-    {status === "error" && <div className="viewer-error" role="alert">
+    {!displayOnly && status === "error" && <div className="viewer-error" role="alert">
       <p>The 3D view couldn’t load. You can still explore the machine details below.</p>
       <button onClick={onRetry}>Try again</button>
     </div>}
-    <div className="viewer-bottom"><p><span aria-hidden>⟲</span> Drag to rotate <span>·</span> Scroll to zoom</p>
+    {!displayOnly && <><div className="viewer-bottom"><p><span aria-hidden>⟲</span> Drag to rotate <span>·</span> Scroll to zoom</p>
       <button onClick={() => chooseView("overview")} aria-label="Reset 3D camera" title="Reset 3D camera">↺</button>
     </div>
-    <div className="view-tabs" role="group" aria-label="Choose a machine view">
+    {!compact && <div className="view-tabs" role="group" aria-label="Choose a machine view">
       {(Object.keys(presets) as View[]).map(key => <button key={key} aria-pressed={view === key}
         className={view === key ? "active" : ""} onClick={() => chooseView(key)}>{presets[key].label}</button>)}
-    </div>
+    </div>}</>}
   </>;
 }

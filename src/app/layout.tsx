@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import SmoothScroll from "@/components/SmoothScroll";
-import Atmosphere from "@/components/Atmosphere";
-import StoryScroll from "@/components/StoryScroll";
+import HeroBackdrop from "@/components/HeroBackdrop";
 import "./globals.css";
 import { ContactProvider, FloatingWhatsApp } from "@/components/ContactCTA";
 import { defaultContact } from "@/lib/contact";
@@ -20,6 +19,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-theme="light" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="bg-bg text-ink font-sans antialiased">
+        <HeroBackdrop />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-amber focus:px-4 focus:py-2 focus:text-card-ink"
@@ -34,9 +34,6 @@ export default function RootLayout({
           <SmoothScroll>{children}</SmoothScroll>
           <FloatingWhatsApp />
         </ContactProvider>
-        {/* Drives the story scenes in sections 03-09. */}
-        <StoryScroll />
-        <Atmosphere />
       </body>
     </html>
   );

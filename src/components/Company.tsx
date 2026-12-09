@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Play } from "lucide-react";
 import { COMPANY_CREDENTIALS, COMPANY_FACTS, VIDEO } from "@/lib/data";
 
@@ -42,12 +43,9 @@ export default function Company() {
       id="company"
       data-scene
       aria-labelledby="company-title"
-      className="story-scene border-t border-line bg-bg2"
+      className="story-scene border-t border-line"
     >
       {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
-      <div aria-hidden data-scene-env className="story-scene__env">
-        <div data-scene-glow className="story-scene__glow" />
-      </div>
       {/* STAGE — the whole composition moves as one. */}
       <div
         data-scene-stage
@@ -89,12 +87,12 @@ export default function Company() {
                     aria-label={`Play video: ${COMPANY_FACTS.name} machines in operation`}
                     className="group absolute inset-0 h-full w-full cursor-pointer"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`https://i.ytimg.com/vi/${VIDEO.youtubeId}/hqdefault.jpg`}
+                    <Image
+                      src="/images/workshop/machine-worktable.webp"
                       alt=""
-                      loading="lazy"
-                      className="img-mono absolute inset-0 h-full w-full scale-[1.35] object-cover opacity-70 transition-opacity duration-500 group-hover:opacity-90 motion-reduce:transition-none"
+                      fill
+                      sizes="(min-width: 1024px) 52vw, 100vw"
+                      className="object-cover object-[50%_58%] opacity-80 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
                     />
                     <span
                       aria-hidden
@@ -204,11 +202,12 @@ export default function Company() {
                   className="group grid grid-cols-[56px_minmax(0,1fr)] gap-4"
                   aria-label={`View ${credential.title} original document (opens in a new tab)`}
                 >
-                  <img
+                  <Image
                     src={credential.href}
                     alt=""
                     width={300}
                     height={400}
+                    sizes="56px"
                     loading="lazy"
                     className="h-[74px] w-14 border border-line object-cover object-top opacity-55 grayscale transition duration-500 group-hover:opacity-80 group-hover:grayscale-[0.35] motion-reduce:transition-none"
                   />

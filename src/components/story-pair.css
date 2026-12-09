@@ -1,0 +1,117 @@
+/* Default and fallback: ordinary document flow. */
+.story-pair,
+.story-pair__stage,
+.story-pair__panel {
+  position: relative;
+  width: 100%;
+}
+
+/*
+ * Cinematic prototype for the Precision -> Complete Solution pair.
+ * The JS adds data-story-mode only when the content fits the pinned viewport.
+ * Shorter viewports, touch-sized layouts and reduced-motion users retain
+ * normal section flow instead of receiving clipped content.
+ */
+@media (min-width: 1024px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+  .story-pair[data-story-mode="cinematic"] .story-pair__stage {
+    position: relative;
+    height: calc(100dvh - var(--site-header));
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision {
+    z-index: 1;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--solution {
+    z-index: 2;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel > section {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding-block: 0;
+    overflow: hidden;
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel [data-scene-stage] {
+    box-sizing: border-box;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding-block: clamp(12px, 2vh, 24px);
+  }
+
+  /* Precision: compact the list and use a fixed-height gallery frame. */
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision #precision [data-scene-stage] > .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(40vw, 400px));
+    align-items: center;
+    gap: clamp(16px, 2vw, 30px);
+    margin-top: clamp(10px, 1.5vh, 16px);
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision #precision .prec-row {
+    padding-block: clamp(4px, 0.8vh, 8px);
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision #precision .prec-row h3 {
+    font-size: clamp(1rem, 1.3vw, 1.35rem);
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision #precision .prec-row p {
+    margin-top: 2px;
+    font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+    line-height: 1.4;
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision #precision .prec-visual > div {
+    height: min(31vh, 280px);
+    aspect-ratio: auto;
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision #precision .prec-visual figcaption {
+    min-height: 0;
+    padding-block: 7px;
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--precision #precision .prec-outro {
+    margin-top: clamp(8px, 1.2vh, 14px);
+    padding-top: clamp(7px, 1vh, 12px);
+  }
+
+  /* Solution: preserve its existing tab and product carousel interactions. */
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--solution #solution [data-scene-stage] > .mt-9 {
+    margin-top: clamp(10px, 1.4vh, 16px);
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--solution #solution .sol-outro {
+    margin-top: clamp(8px, 1.2vh, 14px);
+  }
+
+  .story-pair[data-story-mode="cinematic"] .story-pair__panel--solution #solution-products li {
+    padding-block: 5px;
+  }
+
+  /* Prevent clicks from landing on either layer during a transition. */
+  .story-pair[data-story-mode="cinematic"][data-story-transitioning="true"] .story-pair__panel {
+    pointer-events: none;
+  }
+}

@@ -27,12 +27,9 @@ export default function Resources() {
       id="resources"
       data-scene
       aria-labelledby="resources-title"
-      className="story-scene border-t border-line bg-bg2"
+      className="story-scene border-t border-line"
     >
       {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
-      <div aria-hidden data-scene-env className="story-scene__env">
-        <div data-scene-glow className="story-scene__glow" />
-      </div>
       {/* STAGE — the calm reference scene; one plane, no parallax. */}
       <div
         data-scene-stage

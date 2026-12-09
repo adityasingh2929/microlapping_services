@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { ContactOptions } from "./ContactCTA";
 import { trackContact } from "@/lib/analytics";
+import QuoteItems from "./QuoteItems";
+import { useQuoteList } from "./quote-store";
 import { RANGE_MACHINES } from "@/lib/showcase";
 import { validateEnquiryPayload, type EnquiryPayload, type EnquiryType } from "@/lib/enquiry";
 
@@ -31,6 +32,7 @@ const FIELDS = [
 const fieldDomId = (id: string) => `quote-${id}`;
 
 export default function Quote() {
+  const { items } = useQuoteList();
   const root = useRef<HTMLElement>(null);
   const pending = useRef(false);
   const attempt = useRef({ body: "", key: "" });
@@ -73,6 +75,7 @@ export default function Quote() {
     }
 
     const payload: EnquiryPayload = {
+      items,
       name: String(fields.get("name") ?? ""),
       ...(optionalText("company")
         ? { company: optionalText("company") }
@@ -86,7 +89,7 @@ export default function Quote() {
       quantity: optionalText("quantity"),
       preferredContact: optionalText("preferredContact"),
       consent: true,
-      enquiryType: selectedMachine.trim() ? "machine-specific-quote" : enquiryType,
+      enquiryType: (items.length || selectedMachine.trim()) ? "machine-specific-quote" : enquiryType,
       ...(optionalText("honeypot")
         ? { honeypot: optionalText("honeypot") }
         : {}),
@@ -138,21 +141,6 @@ export default function Quote() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
         gsap.fromTo(
-          ".quote-bg",
-          { yPercent: -4, scale: 1.12 },
-          {
-            yPercent: -16,
-            scale: 1.2,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.8,
-            },
-          }
-        );
-        gsap.fromTo(
           ".quote-copy > *",
           { opacity: 0, y: 28 },
           {
@@ -187,21 +175,6 @@ export default function Quote() {
             scrub: 1.7,
           },
         });
-        gsap.fromTo(
-          ".quote-scan",
-          { xPercent: -120, opacity: 0 },
-          {
-            xPercent: 220,
-            opacity: 0.38,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.9,
-            },
-          }
-        );
       }, root);
       return () => ctx.revert();
     });
@@ -211,29 +184,6 @@ export default function Quote() {
   return (
     <section ref={root} id="quote" aria-labelledby="quote-title" className="relative">
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 will-anim">
-          <Image
-            src="/images/quote-workshop.jpg"
-            alt=""
-            aria-hidden
-            fill
-            sizes="100vw"
-            className="quote-bg img-mono scale-110 object-cover"
-          />
-          <div
-            className="ambient-glow h-[70vh] w-[70vh]"
-            style={{ left: "4%", top: "8%" }}
-            aria-hidden
-          />
-          <div
-            className="ambient-glow h-[52vh] w-[52vh]"
-            style={{ right: "2%", bottom: "-6%", animationDelay: "-14s" }}
-            aria-hidden
-          />
-          <div className="quote-scan absolute inset-y-0 left-0 w-1/3" aria-hidden />
-          <div className="quote-overlay absolute inset-0" />
-        </div>
-
         <div className="relative mx-auto flex max-w-[1440px] flex-col items-center gap-12 px-5 py-24 md:px-16 lg:flex-row lg:justify-between lg:py-28">
           {/* Copy */}
           <div className="quote-copy max-w-[420px]">
@@ -257,12 +207,13 @@ export default function Quote() {
 
           {/* Form */}
           <form
-            className="quote-form w-full max-w-[500px] rounded-[3px] bg-card p-5 sm:p-8 will-anim md:p-10"
+            className="quote-form w-full max-w-[500px] rounded-[3px] bg-card/75 p-5 sm:p-8 will-anim md:p-10"
             onFocus={() => { if (!started.current) { started.current = true; trackContact("quote_form_started", selectedMachine || undefined); } }}
             onSubmit={submitEnquiry}
             aria-busy={status === "submitting"}
           >
             <fieldset disabled={status === "submitting" || status === "success"} className="min-w-0">
+            <QuoteItems />
             <h3 className="text-[22px] font-semibold text-card-ink">
               Request a Quote
             </h3>

@@ -1,341 +1,606 @@
 "use client";
 
-import { useEffect } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "@/lib/gsap";
+import { Observer } from "gsap/Observer";
+import {
+  holdPresentationScroll,
+  scrollPresentationTo,
+  setPresentationScroll,
+} from "./SmoothScroll";
+import "./story-scroll.css";
 
-/**
- * The page's story-scene system.
- *
- * Sections 03–09 are read as a sequence of visual scenes. A scene is not a
- * thing that fades in and out; it is a composition that arrives, holds the
- * viewport while it is being read, and then gives way to the next one. Three
- * depth planes carry that:
- *
- *   ENVIRONMENT — `[data-scene-env]`. A sticky, decorative, viewport-height
- *     layer sitting behind the copy. Because it is sticky it stays put while
- *     the scene is being read, which is what makes a scene feel as though it
- *     *occupies* the stage rather than sliding past it. Its inner
- *     `[data-scene-glow]` drifts very slowly against the page so the backdrop
- *     is not dead. Decorative only: the section's own background colour is a
- *     plain CSS class and is never touched, so nothing legible depends on this
- *     layer.
- *   STAGE — `[data-scene-stage]`. The whole composition: heading, body, lists,
- *     visual. It settles into the viewport as one deliberate composition, then
- *     recedes as one. The stage is always the primary movement, so text never
- *     breaks free from the visual it explains.
- *   PLANES — `[data-scene-plane]`. A scene's primary visual (figure, film,
- *     map). It counter-drifts by only a fraction of the stage travel, making
- *     the visual feel anchored as the surrounding composition settles. `fore`
- *     carries a little more of that depth than `visual`. Planes are marked only
- *     where a section genuinely has one.
- *
- * ── Position, not history ──────────────────────────────────────────────────
- *
- * Every value is a pure function of where the scene's section sits in the
- * viewport *right now*:
- *
- *     section rect → enter / exit phase → translate, scale, opacity
- *
- * `enter` runs from the section's top touching the viewport bottom until it has
- * risen ENTER_SPAN of a viewport; `exit` runs as the section's bottom passes up
- * through the viewport. In between — the whole long middle of a tall section —
- * both are at rest and the scene sits at exactly its stylesheet state. There is
- * no tween, no "has entered" flag, nothing that remembers being passed.
- * Scrolling back up replays the identical relationship because the same scroll
- * position always computes the same numbers, and a scene returned to is always
- * fully readable.
- *
- * The section itself is never transformed, only its children, so the rect read
- * each frame is clean layout and can never feed back into itself.
- *
- * ── How it is driven ───────────────────────────────────────────────────────
- *
- * One gsap.ticker callback for the whole page — no ScrollTrigger per scene, and
- * none created here at all. It reads every rect, then writes every style, in
- * two separate passes, so a frame costs one layout flush rather than one per
- * element, and it returns immediately when neither scroll position nor viewport
- * has changed. ScrollTrigger's refresh event marks it dirty, which catches a
- * late-loading image or a disclosure panel opening underneath.
- *
- * Only transform and opacity are written, and both are dropped back to their
- * stylesheet values the moment a layer is at rest, so resting copy renders
- * uncomposited and crisp.
- *
- * Under `prefers-reduced-motion: reduce` no media branch matches, nothing is
- * ever written, and the stylesheet drops the sticky environment out of the
- * document — leaving plain, static, fully visible layout.
- */
+const INTERACTIVE_TARGETS =
+  'a,button,input,textarea,select,summary,dialog,[contenteditable],model-viewer,canvas,iframe,[data-story-ignore],[role="slider"]';
+const QUIET_PERIOD = 650;
+const TOUCH_SWIPE_THRESHOLD = 52;
 
-type Tuning = {
-  query: string;
-  /** Stage: how far below its resting place a scene starts its entry, in px. */
-  enterY: number;
-  /** Stage: how far it has drifted up by the end of its exit, in px. */
-  exitY: number;
-  /** Stage: scale at full entry/exit. Deliberately close to 1 — no zooming. */
-  scaleFloor: number;
-  /** Stage: opacity at full entry/exit. Never a fade to nothing. */
-  opacityFloor: number;
-  /** Environment: glow travel across the whole scene, in px. */
-  envDrift: number;
-  /** Environment: how much of the decorative backdrop is given up at the edges. */
-  envFade: number;
-  /** Plane: speed relative to the page. 0.05 → the 1.05 plane. */
-  planeRate: number;
-  /** Plane: the most parallax a plane may ever accumulate, in px. */
-  planeAmp: number;
-  /** Plane: local counter-motion against the stage at the far edge, in px. */
-  planeCounter: number;
-  /** Plane: a small lift that keeps the visual present as the stage recedes. */
-  planeScaleLift: number;
+type ScrollSnapshot = {
+  element: HTMLElement;
+  scrollTop: number;
+  canScrollUp: boolean;
+  canScrollDown: boolean;
 };
 
-/**
- * Desktop gives every scene a distinct settle → hold → recede rhythm. The
- * visual plane only counters a small portion of that motion; it is depth, not
- * a second entrance animation. Touch sizes keep just enough of the relationship
- * to feel dimensional — mobile stays stable under a finger.
- */
-const TUNING: Tuning[] = [
-  {
-    query: "(min-width: 1024px)",
-    enterY: 72,
-    exitY: -52,
-    scaleFloor: 0.978,
-    opacityFloor: 0.86,
-    envDrift: 52,
-    envFade: 0.34,
-    planeRate: 0.035,
-    planeAmp: 16,
-    planeCounter: 24,
-    planeScaleLift: 0.012,
-  },
-  {
-    query: "(min-width: 640px) and (max-width: 1023.98px)",
-    enterY: 38,
-    exitY: -28,
-    scaleFloor: 0.986,
-    opacityFloor: 0.9,
-    envDrift: 34,
-    envFade: 0.28,
-    planeRate: 0.025,
-    planeAmp: 9,
-    planeCounter: 13,
-    planeScaleLift: 0.007,
-  },
-  {
-    query: "(max-width: 639.98px)",
-    enterY: 18,
-    exitY: -13,
-    scaleFloor: 0.993,
-    opacityFloor: 0.94,
-    envDrift: 18,
-    envFade: 0.2,
-    planeRate: 0.015,
-    planeAmp: 4,
-    planeCounter: 6,
-    planeScaleLift: 0.003,
-  },
-];
+type TouchStart = {
+  x: number;
+  y: number;
+  target: EventTarget | null;
+  panelIndex: number;
+  scrollables: ScrollSnapshot[];
+};
 
-/** Entry completes once the scene's top has risen this far up the viewport. */
-const ENTER_SPAN = 0.55;
-/** Exit begins as the scene's bottom passes this height, and ends near the top. */
-const EXIT_START = 0.9;
-const EXIT_SPAN = 0.8;
-/** A `fore` plane travels half again as far as a `visual` one. */
-const FORE_FACTOR = 1.5;
-/** Below this, a layer is treated as resting and its inline styles are dropped. */
-const REST = 0.05;
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-/** Smoothstep — no kink where a phase starts or finishes. */
-const smooth = (t: number) => t * t * (3 - 2 * t);
+function getTouchPoint(event: Event, ending: boolean) {
+  const touchEvent = event as TouchEvent;
+  const touch = ending
+    ? touchEvent.changedTouches?.[0] ?? touchEvent.touches?.[0]
+    : touchEvent.touches?.[0] ?? touchEvent.changedTouches?.[0];
 
-export default function StoryScroll() {
-  useEffect(() => {
-    const mm = gsap.matchMedia();
+  if (touch) return { x: touch.clientX, y: touch.clientY };
 
-    for (const tuning of TUNING) {
-      mm.add(`(prefers-reduced-motion: no-preference) and ${tuning.query}`, () => {
-        const {
-          enterY,
-          exitY,
-          scaleFloor,
-          opacityFloor,
-          envDrift,
-          envFade,
-          planeRate,
-          planeAmp,
-          planeCounter,
-          planeScaleLift,
-        } = tuning;
+  const pointerEvent = event as PointerEvent;
+  if (Number.isFinite(pointerEvent.clientX) && Number.isFinite(pointerEvent.clientY)) {
+    return { x: pointerEvent.clientX, y: pointerEvent.clientY };
+  }
 
-        const scenes = gsap.utils
-          .toArray<HTMLElement>("[data-scene]")
-          .map((section) => {
-            const planes = Array.from(
-              section.querySelectorAll<HTMLElement>("[data-scene-plane]")
-            );
-            return {
-              section,
-              env: section.querySelector<HTMLElement>("[data-scene-env]"),
-              glow: section.querySelector<HTMLElement>("[data-scene-glow]"),
-              stage: section.querySelector<HTMLElement>("[data-scene-stage]"),
-              planes,
-              /** Doubles as the record of what is written on each plane. */
-              planeOffset: new Float64Array(planes.length),
-              planeScale: new Float64Array(planes.length),
-              factor: planes.map((el) =>
-                el.dataset.scenePlane === "fore" ? FORE_FACTOR : 1
-              ),
-              // Filled in the read pass, applied in the write pass.
-              stageY: 0,
-              stageScale: 1,
-              stageOpacity: 1,
-              envY: 0,
-              envOpacity: 1,
-            };
-          })
-          .filter((scene) => scene.stage !== null);
+  return null;
+}
 
-        if (scenes.length === 0) return;
+function getScrollableAncestors(target: EventTarget | null, panel: HTMLElement) {
+  const result: ScrollSnapshot[] = [];
+  const targetElement = target instanceof Element ? target : null;
+  if (targetElement && !panel.contains(targetElement)) return result;
 
-        let lastScroll = -1;
-        let lastHeight = -1;
-        let dirty = true;
-        const invalidate = () => {
-          dirty = true;
-        };
+  let node: HTMLElement | null = targetElement instanceof HTMLElement
+    ? targetElement
+    : targetElement?.parentElement ?? panel;
 
-        const frame = () => {
-          const scroll = window.scrollY;
-          const height = window.innerHeight;
-          if (!dirty && scroll === lastScroll && height === lastHeight) return;
-          lastScroll = scroll;
-          lastHeight = height;
-          dirty = false;
-          const centre = height / 2;
+  while (node instanceof HTMLElement && panel.contains(node)) {
+    const style = getComputedStyle(node);
+    const overflowY = style.overflowY;
+    const isScrollable =
+      (overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") &&
+      node.scrollHeight > node.clientHeight + 2;
 
-          // ── Read ────────────────────────────────────────────────────────
-          for (const scene of scenes) {
-            const rect = scene.section.getBoundingClientRect();
-
-            // Where the scene is in its arrival, and in its departure. Both are
-            // read straight off the untransformed section rect.
-            const enter = smooth(
-              clamp01((height - rect.top) / (height * ENTER_SPAN))
-            );
-            const exit = smooth(
-              clamp01((EXIT_START * height - rect.bottom) / (height * EXIT_SPAN))
-            );
-            // How far the scene is from its stable centre, either side of rest.
-            // The phases do not overlap for normal section lengths, but max()
-            // keeps a short section calm if they happen to meet.
-            const arrival = 1 - enter;
-            const away = Math.max(arrival, exit);
-
-            scene.stageY = arrival * enterY + exit * exitY;
-            scene.stageScale = 1 - (1 - scaleFloor) * away;
-            scene.stageOpacity = 1 - (1 - opacityFloor) * away;
-
-            if (scene.env) {
-              // One monotonic pass of the scene through the viewport, so the
-              // backdrop drifts once from end to end rather than reacting to
-              // the entry and exit phases separately.
-              const passed = clamp01(
-                (height - rect.top) / (height + rect.height)
-              );
-              scene.envY = -envDrift * passed;
-              scene.envOpacity = 1 - envFade * away;
-            }
-
-            for (let i = 0; i < scene.planes.length; i++) {
-              const plane = scene.planes[i].getBoundingClientRect();
-              // The measured rect already carries the offset written last
-              // frame; taking it back off measures where the plane belongs, so
-              // the result is an exact function of scroll position rather than
-              // one that settles over a frame or two of feedback.
-              const settled = scene.planeOffset[i];
-              const travelled =
-                centre - (plane.top + plane.bottom) / 2 + settled;
-              const factor = scene.factor[i];
-              const amp = planeAmp * factor;
-              // Constant-rate parallax near the centre, easing onto a hard
-              // ceiling further out so a tall plane never drifts absurdly far.
-              const parallax =
-                -amp * Math.tanh((planeRate * factor * travelled) / amp);
-              // The visual counters part of the stage's settle/recede travel.
-              // Its total movement on screen remains smaller than the stage's,
-              // so it reads as an anchored focal point rather than detached UI.
-              const counter =
-                (-arrival * planeCounter + exit * planeCounter * 0.7) * factor;
-              scene.planeOffset[i] = parallax + counter;
-              scene.planeScale[i] = 1 + away * planeScaleLift * factor;
-            }
-          }
-
-          // ── Write ───────────────────────────────────────────────────────
-          for (const scene of scenes) {
-            const stage = scene.stage;
-            if (stage) {
-              const y = scene.stageY;
-              const scale = scene.stageScale;
-              stage.style.transform =
-                Math.abs(y) < REST && 1 - scale < 0.0005
-                  ? ""
-                  : `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(
-                      4
-                    )})`;
-              stage.style.opacity =
-                scene.stageOpacity > 0.999 ? "" : scene.stageOpacity.toFixed(3);
-            }
-
-            if (scene.env) {
-              scene.env.style.opacity =
-                scene.envOpacity > 0.999 ? "" : scene.envOpacity.toFixed(3);
-            }
-            if (scene.glow) {
-              scene.glow.style.transform =
-                Math.abs(scene.envY) < REST
-                  ? ""
-                  : `translate3d(0, ${scene.envY.toFixed(2)}px, 0)`;
-            }
-
-            for (let i = 0; i < scene.planes.length; i++) {
-              const offset = scene.planeOffset[i];
-              const scale = scene.planeScale[i];
-              scene.planes[i].style.transform =
-                Math.abs(offset) < REST && Math.abs(scale - 1) < 0.0005
-                  ? ""
-                  : `translate3d(0, ${offset.toFixed(2)}px, 0) scale(${scale.toFixed(
-                      4
-                    )})`;
-            }
-          }
-        };
-
-        gsap.ticker.add(frame);
-        ScrollTrigger.addEventListener("refresh", invalidate);
-        frame();
-
-        return () => {
-          gsap.ticker.remove(frame);
-          ScrollTrigger.removeEventListener("refresh", invalidate);
-          for (const scene of scenes) {
-            const layers = [scene.stage, scene.env, scene.glow, ...scene.planes];
-            for (const el of layers) {
-              if (!el) continue;
-              el.style.transform = "";
-              el.style.opacity = "";
-            }
-          }
-        };
+    if (isScrollable) {
+      const max = Math.max(0, node.scrollHeight - node.clientHeight);
+      result.push({
+        element: node,
+        scrollTop: node.scrollTop,
+        canScrollUp: node.scrollTop > 2,
+        canScrollDown: max - node.scrollTop > 2,
       });
     }
 
-    return () => mm.revert();
+    if (node === panel) break;
+    node = node.parentElement;
+  }
+
+  return result;
+}
+
+function canScrollInDirection(scrollables: ScrollSnapshot[], direction: number) {
+  return scrollables.some(item => direction > 0 ? item.canScrollDown : item.canScrollUp);
+}
+
+function hasMovedSinceTouchStart(scrollables: ScrollSnapshot[]) {
+  return scrollables.some(item => Math.abs(item.element.scrollTop - item.scrollTop) > 2);
+}
+
+/**
+ * Three pinned story screens. The outer deck is three viewport-heights tall;
+ * the inner stage stays sticky while the document scroll position represents
+ * screens 1, 2 and 3. This also makes the native browser scrollbar meaningful.
+ */
+export default function StoryScroll({ children }: { children: React.ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const motion = useRef(true);
+  const motionPreference = useRef<"on" | "off" | null>(null);
+  const [animated, setAnimated] = useState(true);
+
+  useEffect(() => {
+    gsap.registerPlugin(Observer);
+
+    const host = root.current;
+    const stageElement = stage.current;
+    if (!host || !stageElement) return;
+
+    const panels = Array.from(stageElement.querySelectorAll<HTMLElement>(":scope > section"));
+    if (panels.length !== 3) {
+      host.dataset.storyError = `Expected 3 direct section panels; found ${panels.length}`;
+      return;
+    }
+
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let savedMotion: string | null = null;
+    try {
+      savedMotion = localStorage.getItem("amardeep-story-motion");
+    } catch {
+      // Storage is optional.
+    }
+
+    motionPreference.current = savedMotion === "on" || savedMotion === "off" ? savedMotion : null;
+    motion.current = !media.matches && (motionPreference.current === null || motionPreference.current === "on");
+    setAnimated(motion.current);
+
+    const originalPanelState = panels.map(panel => ({
+      style: panel.getAttribute("style"),
+      inert: panel.inert,
+      ariaHidden: panel.getAttribute("aria-hidden"),
+    }));
+
+    let active = 0;
+    let busy = false;
+    let consumed = false;
+    let gestureMode: "none" | "content" | "transition" | "protected" | "touch" | "keyboard" = "none";
+    let timeline: gsap.core.Timeline | undefined;
+    let resumeLenis: (() => void) | undefined;
+    let quietTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastInputAt = 0;
+    let lastQuietDuration = QUIET_PERIOD;
+    let resizeFrame = 0;
+    let touchStart: TouchStart | null = null;
+    const heldKeys = new Set<string>();
+
+    const viewportHeight = () => stageElement.getBoundingClientRect().height || window.innerHeight;
+    const deckTop = () => host.getBoundingClientRect().top + window.scrollY;
+    const pinned = () => {
+      const rect = host.getBoundingClientRect();
+      return rect.top <= 1 && rect.bottom >= viewportHeight() - 1;
+    };
+    const currentProgress = () => (window.scrollY - deckTop()) / Math.max(1, viewportHeight());
+    const protectedTarget = (target: EventTarget | null) =>
+      target instanceof Element && !!target.closest(INTERACTIVE_TARGETS);
+
+    function updateMetadata() {
+      host.dataset.storyIndex = String(active);
+      host.dataset.storyActive = panels[active].id || String(active + 1);
+    }
+
+    function settle() {
+      panels.forEach((panel, index) => {
+        gsap.set(panel, {
+          yPercent: 0,
+          opacity: index === active ? 1 : 0,
+          visibility: index === active ? "visible" : "hidden",
+        });
+        panel.inert = index !== active;
+        panel.setAttribute("aria-hidden", String(index !== active));
+      });
+
+      updateMetadata();
+      host.dataset.storyPhase = "idle";
+      delete document.documentElement.dataset.storyTransition;
+      busy = false;
+      resumeLenis?.();
+      resumeLenis = undefined;
+    }
+
+    function scheduleQuietUnlock() {
+      clearTimeout(quietTimer);
+      const remaining = Math.max(0, lastQuietDuration - (Date.now() - lastInputAt));
+      quietTimer = setTimeout(() => {
+        if (!busy) {
+          consumed = false;
+          gestureMode = "none";
+        }
+      }, remaining);
+    }
+
+    function noteInput(duration = QUIET_PERIOD) {
+      lastInputAt = Date.now();
+      lastQuietDuration = duration;
+      scheduleQuietUnlock();
+    }
+
+    function setDeckPosition(index: number) {
+      const top = deckTop() + clamp(index, 0, panels.length - 1) * viewportHeight();
+      setPresentationScroll(top);
+    }
+
+    function cancelTransition() {
+      timeline?.kill();
+      timeline = undefined;
+      settle();
+    }
+
+    function go(nextIndex: number) {
+      if (busy || nextIndex === active || nextIndex < 0 || nextIndex >= panels.length) return;
+
+      const from = panels[active];
+      const to = panels[nextIndex];
+      const direction = Math.sign(nextIndex - active);
+
+      active = nextIndex;
+      to.scrollTop = direction > 0 ? 0 : to.scrollHeight;
+      updateMetadata();
+
+      if (!pinned()) {
+        setDeckPosition(active);
+        settle();
+        return;
+      }
+
+      if (!motion.current) {
+        setDeckPosition(active);
+        settle();
+        return;
+      }
+
+      busy = true;
+      resumeLenis = holdPresentationScroll();
+      setDeckPosition(active);
+      document.documentElement.dataset.storyTransition = "true";
+      host.dataset.storyPhase = "animating";
+      from.inert = true;
+      to.inert = true;
+
+      gsap.set(to, { visibility: "visible", yPercent: direction * 100, opacity: 0 });
+      timeline = gsap.timeline({
+        defaults: { duration: 1, ease: "power2.inOut" },
+        onComplete: () => {
+          timeline = undefined;
+          settle();
+          scheduleQuietUnlock();
+        },
+      })
+        .to(from, { yPercent: -direction * 100, opacity: 0 }, 0)
+        .to(to, { yPercent: 0, opacity: 1 }, 0);
+    }
+
+    function selectFromScrollbar(nextIndex: number) {
+      if (nextIndex === active) return;
+      const direction = Math.sign(nextIndex - active);
+      timeline?.kill();
+      timeline = undefined;
+      active = nextIndex;
+      panels[active].scrollTop = direction > 0 ? 0 : panels[active].scrollHeight;
+      settle();
+    }
+
+    function syncFromDocumentScroll() {
+      if (!pinned()) {
+        // A manual scrollbar drag can leave the pinned range mid-transition.
+        if (busy) cancelTransition();
+        return;
+      }
+
+      const progress = currentProgress();
+      if (progress < -0.02 || progress > panels.length - 1 + 0.02) return;
+
+      const nextIndex = clamp(Math.round(progress), 0, panels.length - 1);
+      if (busy) {
+        // A real scrollbar drag can take control even while a transition is running.
+        if (Math.abs(progress - active) > 0.45) selectFromScrollbar(nextIndex);
+        return;
+      }
+
+      selectFromScrollbar(nextIndex);
+    }
+
+    function scrollablesFor(target: EventTarget | null, panel = panels[active]) {
+      return getScrollableAncestors(target, panel);
+    }
+
+    function onWheel(event: WheelEvent) {
+      if (!pinned() || event.defaultPrevented) return;
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportHeight() : 1);
+      if (Math.abs(delta) < 2) return;
+      const direction = Math.sign(delta);
+      const panel = panels[active];
+      const scrollables = scrollablesFor(event.target, panel);
+      const canScroll = canScrollInDirection(scrollables, direction);
+      const isProtected = protectedTarget(event.target);
+
+      if (busy || (consumed && gestureMode !== "content")) {
+        event.preventDefault();
+        noteInput();
+        return;
+      }
+
+      if (consumed && gestureMode === "content") {
+        if (canScroll) {
+          noteInput();
+          return;
+        }
+        event.preventDefault();
+        noteInput();
+        return;
+      }
+
+      if (isProtected) {
+        if (canScroll) {
+          consumed = true;
+          gestureMode = "content";
+          noteInput();
+          return;
+        }
+        consumed = true;
+        gestureMode = "protected";
+        event.preventDefault();
+        noteInput();
+        return;
+      }
+
+      if (canScroll) {
+        // Keep native scrolling inside the current panel. Its overscroll boundary
+        // prevents the browser from chaining this same gesture to the document.
+        consumed = true;
+        gestureMode = "content";
+        noteInput();
+        return;
+      }
+
+      // At the final panel, let Lenis resume ordinary document scrolling.
+      if (direction > 0 && active === panels.length - 1) return;
+
+      event.preventDefault();
+      consumed = true;
+      gestureMode = "transition";
+      noteInput();
+
+      if (direction < 0 && active === 0) {
+        setDeckPosition(0);
+        return;
+      }
+
+      go(active + direction);
+    }
+
+    function onTouchPress(event: Event) {
+      if (!pinned()) {
+        touchStart = null;
+        return;
+      }
+
+      const touchEvent = event as TouchEvent;
+      if (touchEvent.touches && touchEvent.touches.length > 1) {
+        touchStart = null;
+        return;
+      }
+
+      const point = getTouchPoint(event, false);
+      if (!point) return;
+
+      const panel = panels[active];
+      touchStart = {
+        ...point,
+        target: event.target,
+        panelIndex: active,
+        scrollables: scrollablesFor(event.target, panel),
+      };
+    }
+
+    function onTouchRelease(event: Event) {
+      const start = touchStart;
+      touchStart = null;
+      if (!start || busy || consumed || start.panelIndex !== active || !pinned()) return;
+
+      const point = getTouchPoint(event, true);
+      if (!point) return;
+
+      const deltaY = start.y - point.y;
+      const deltaX = start.x - point.x;
+      if (Math.abs(deltaY) < TOUCH_SWIPE_THRESHOLD || Math.abs(deltaY) <= Math.abs(deltaX) * 1.2) return;
+      if (protectedTarget(start.target)) return;
+
+      const direction = Math.sign(deltaY);
+      if (hasMovedSinceTouchStart(start.scrollables) || canScrollInDirection(start.scrollables, direction)) return;
+
+      consumed = true;
+      gestureMode = "touch";
+      noteInput(320);
+
+      if (direction > 0 && active === panels.length - 1) {
+        scrollPresentationTo(deckTop() + host.offsetHeight);
+        return;
+      }
+      if (direction < 0 && active === 0) return;
+
+      go(active + direction);
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (!pinned() || protectedTarget(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const direction = ["ArrowDown", "PageDown", " "].includes(event.key)
+        ? (event.shiftKey ? -1 : 1)
+        : ["ArrowUp", "PageUp"].includes(event.key)
+          ? -1
+          : 0;
+      if (!direction) {
+        if (event.key === "Escape" && busy) cancelTransition();
+        return;
+      }
+
+      event.preventDefault();
+      if (heldKeys.has(event.key) || busy) return;
+      heldKeys.add(event.key);
+
+      const panel = panels[active];
+      const scrollables = scrollablesFor(document.activeElement, panel);
+      const panelFallback = scrollablesFor(panel, panel);
+      const scrollable = [...scrollables, ...panelFallback].find(item => direction > 0 ? item.canScrollDown : item.canScrollUp);
+      if (scrollable) {
+        const element = scrollable.element;
+        element.scrollTop = clamp(
+          element.scrollTop + direction * element.clientHeight * 0.8,
+          0,
+          element.scrollHeight - element.clientHeight,
+        );
+        return;
+      }
+
+      consumed = true;
+      gestureMode = "keyboard";
+      noteInput(260);
+      if (direction > 0 && active === panels.length - 1) {
+        scrollPresentationTo(deckTop() + host.offsetHeight);
+      } else if (direction < 0 && active === 0) {
+        setDeckPosition(0);
+      } else {
+        go(active + direction);
+      }
+    }
+
+    function onKeyUp(event: KeyboardEvent) {
+      heldKeys.delete(event.key);
+    }
+
+    function onAnchorClick(event: MouseEvent) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!link || !link.hash) return;
+
+      const targetIndex = panels.findIndex(panel => `#${panel.id}` === link.hash);
+      if (targetIndex < 0) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      history.replaceState(null, "", link.hash);
+
+      if (pinned() && Math.abs(targetIndex - active) === 1) {
+        consumed = true;
+        gestureMode = "transition";
+        noteInput();
+        go(targetIndex);
+      } else {
+        timeline?.kill();
+        timeline = undefined;
+        active = targetIndex;
+        panels[active].scrollTop = 0;
+        setDeckPosition(active);
+        settle();
+      }
+    }
+
+    function onHashChange() {
+      const targetIndex = panels.findIndex(panel => `#${panel.id}` === window.location.hash);
+      if (targetIndex < 0) return;
+
+      timeline?.kill();
+      timeline = undefined;
+      active = targetIndex;
+      panels[active].scrollTop = 0;
+      setDeckPosition(active);
+      settle();
+    }
+
+    function onResize() {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (busy) cancelTransition();
+        if (pinned()) setDeckPosition(active);
+      });
+    }
+
+    function onPreferenceChange() {
+      motion.current = !media.matches && (motionPreference.current === null || motionPreference.current === "on");
+      setAnimated(motion.current);
+      if (busy) cancelTransition();
+    }
+
+    host.dataset.storyReady = "true";
+    host.dataset.storyController = "pinned-stage-v3";
+
+    const initialHashIndex = panels.findIndex(panel => `#${panel.id}` === window.location.hash);
+    if (initialHashIndex >= 0) {
+      active = initialHashIndex;
+      setDeckPosition(active);
+    } else {
+      const progress = currentProgress();
+      if (progress >= -0.02 && progress <= panels.length - 1 + 0.02) {
+        active = clamp(Math.round(progress), 0, panels.length - 1);
+      }
+    }
+    settle();
+
+    const touchObserver = Observer.create({
+      id: "amardeep-story-touch",
+      target: window,
+      type: "touch",
+      preventDefault: false,
+      debounce: false,
+      onPress: self => onTouchPress(self.event),
+      onRelease: self => onTouchRelease(self.event),
+    });
+
+    window.addEventListener("wheel", onWheel, { capture: true, passive: false });
+    window.addEventListener("scroll", syncFromDocumentScroll, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    document.addEventListener("click", onAnchorClick, true);
+    window.addEventListener("hashchange", onHashChange);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    window.addEventListener("amardeep:quote-machine", cancelTransition);
+    media.addEventListener("change", onPreferenceChange);
+
+    return () => {
+      touchObserver.kill();
+      timeline?.kill();
+      resumeLenis?.();
+      clearTimeout(quietTimer);
+      cancelAnimationFrame(resizeFrame);
+      window.removeEventListener("wheel", onWheel, true);
+      window.removeEventListener("scroll", syncFromDocumentScroll);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      document.removeEventListener("click", onAnchorClick, true);
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      window.removeEventListener("amardeep:quote-machine", cancelTransition);
+      media.removeEventListener("change", onPreferenceChange);
+
+      panels.forEach((panel, index) => {
+        panel.inert = originalPanelState[index].inert;
+        if (originalPanelState[index].ariaHidden === null) panel.removeAttribute("aria-hidden");
+        else panel.setAttribute("aria-hidden", originalPanelState[index].ariaHidden!);
+        if (originalPanelState[index].style === null) panel.removeAttribute("style");
+        else panel.setAttribute("style", originalPanelState[index].style!);
+      });
+
+      delete host.dataset.storyReady;
+      delete host.dataset.storyController;
+      delete host.dataset.storyIndex;
+      delete host.dataset.storyActive;
+      delete host.dataset.storyPhase;
+      delete host.dataset.storyError;
+      delete document.documentElement.dataset.storyTransition;
+    };
   }, []);
 
-  return null;
+  return (
+    <div ref={root} className="story-deck" data-story-layout="pinned">
+      <div ref={stage} className="story-deck__stage">
+        {children}
+        <button
+          type="button"
+          className="story-motion"
+          aria-pressed={animated}
+          onClick={() => {
+            motion.current = !media.matches && !motion.current;
+            motionPreference.current = motion.current ? "on" : "off";
+            setAnimated(motion.current);
+            try {
+              localStorage.setItem("amardeep-story-motion", motionPreference.current);
+            } catch {
+              // The preference is optional.
+            }
+          }}
+        >
+          {animated ? "Reduce motion" : "Enable story animations"}
+        </button>
+      </div>
+    </div>
+  );
 }

@@ -1,0 +1,74 @@
+/*
+ * Pinned three-screen story track.
+ * The document scroll position maps to one of three viewport-sized scenes,
+ * while the stage stays stationary and the fixed site navbar remains above it.
+ */
+.story-deck[data-story-layout="pinned"],
+.story-deck[data-story-layout="pinned"][data-story-ready="true"] {
+  position: relative;
+  height: 300vh;
+  height: 300dvh;
+  overflow: clip;
+}
+
+.story-deck[data-story-layout="pinned"] > .story-deck__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  isolation: isolate;
+}
+
+.story-deck[data-story-layout="pinned"] > .story-deck__stage > section {
+  position: absolute;
+  z-index: 1;
+  inset: var(--site-header, 76px) 0 0;
+  height: calc(100% - var(--site-header, 76px));
+  min-height: 0;
+  padding-block: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: transparent;
+  border: 0;
+  opacity: 0;
+  visibility: hidden;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+
+.story-deck[data-story-layout="pinned"] > .story-deck__stage > section:first-of-type {
+  opacity: 1;
+  visibility: visible;
+}
+
+.story-deck[data-story-layout="pinned"] .story-motion {
+  position: absolute;
+  z-index: 5;
+  bottom: 8px;
+  left: 64px;
+}
+
+.story-deck[data-story-ready="true"][data-story-phase="animating"] > .story-deck__stage > section {
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .story-deck[data-story-layout="pinned"] > .story-deck__stage > section {
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-deck[data-story-layout="pinned"] > .story-deck__stage > section {
+    scroll-behavior: auto;
+  }
+}
+
+/* The homepage has a legacy #home height:auto rule; override it only while it
+   is one of the three pinned story panels. */
+.story-deck[data-story-layout="pinned"] > .story-deck__stage > #home {
+  height: calc(100% - var(--site-header, 76px));
+  padding-top: 0;
+}

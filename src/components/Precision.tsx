@@ -1,20 +1,19 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import Image from "next/image";
+import { useRef } from "react";
+import CrossfadeGallery from "./CrossfadeGallery";
 import { ArrowRight } from "lucide-react";
-import { gsap } from "@/lib/gsap";
 import { PRECISION_OUTCOMES, type PrecisionOutcomeId } from "@/lib/data";
 
 /**
- * 03 — PRECISION.
+ * 03 â€” PRECISION.
  *
  * Answers one question, immediately: "what do these machines help me achieve?"
  * Five results, one short line each. Nothing to click, nothing to work out.
  *
  * The outcomes are iterated from PRECISION_OUTCOMES so the set and its order
  * stay data-driven. DISPLAY holds the plain-language wording shown to
- * visitors — a simplification of each approved `description`, quoted above it,
+ * visitors â€” a simplification of each approved `description`, quoted above it,
  * not a new claim. The technical `points` in the data are deliberately not
  * rendered here: they explain *how* the machine gets there, which belongs to
  * 06 Engineering & Quality rather than to this section.
@@ -44,72 +43,20 @@ const DISPLAY: Record<PrecisionOutcomeId, { label: string; plain: string }> = {
   },
 };
 
+
+const PRECISION_IMAGES = [
+  { src: "/images/precision/IMG_1916.webp", alt: "Circular metal plate with a square grid of grooves on white protective foam", caption: "Grid-grooved plate", position: "50% 45%", fit: "cover" as const },
+  { src: "/images/precision/IMG_1919.webp", alt: "Grooved circular metal plate viewed at an angle on the workshop floor", caption: "Grooved plate in the workshop", position: "50% 62%", fit: "cover" as const },
+  { src: "/images/precision/IMG_1924.webp", alt: "Smooth circular metal disc resting on white protective foam", caption: "Smooth metal disc", position: "50% 50%", fit: "contain" as const },
+  { src: "/images/precision/IMG_3870.webp", alt: "Lapping machine with conditioning rings, a metal component and fluid delivery nozzles", caption: "Lapping machine and component", position: "50% 45%", fit: "cover" as const },
+  { src: "/images/precision/p1.webp", alt: "Copper-coloured annular plate with radial grooves and visible surface marks", caption: "Radially grooved annular plate", position: "50% 48%", fit: "cover" as const },
+  { src: "/images/precision/p2.webp", alt: "Close view of a circular metal plate with square grid grooves on protective foam", caption: "Grid-grooved plate detail", position: "50% 45%", fit: "cover" as const },
+];
+
+
 export default function Precision() {
   const root = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        // Kept: both are scrubbed, so they read the same scrolling either way,
-        // and neither touches an element the scene system writes to.
-        gsap.to(".prec-img", {
-          yPercent: -12,
-          scale: 1.06,
-          ease: "none",
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.7,
-          },
-        });
-        gsap.fromTo(
-          ".prec-scan",
-          { yPercent: -140, opacity: 0 },
-          {
-            yPercent: 140,
-            opacity: 0.55,
-            ease: "none",
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.8,
-            },
-          }
-        );
-      }, root);
-      return () => ctx.revert();
-    });
-
-    mm.add(
-      "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
-      () => {
-        const ctx = gsap.context(() => {
-          gsap.fromTo(
-            ".prec-tilt",
-            { rotateX: 2.2, scale: 1.05 },
-            {
-              rotateX: -2.2,
-              scale: 1.05,
-              ease: "none",
-              scrollTrigger: {
-                trigger: root.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.6,
-              },
-            }
-          );
-        }, root);
-        return () => ctx.revert();
-      }
-    );
-
-    return () => mm.revert();
-  }, []);
 
   return (
     <section
@@ -117,26 +64,23 @@ export default function Precision() {
       id="precision"
       aria-labelledby="precision-title"
       data-scene
-      className="story-scene relative bg-bg2"
+      className="story-scene relative"
     >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-line"
       />
 
-      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
-      <div aria-hidden data-scene-env className="story-scene__env">
-        <div data-scene-glow className="story-scene__glow" />
-      </div>
+      {/* ENVIRONMENT â€” sticky, decorative; holds the viewport for this scene. */}
 
-      {/* STAGE — the whole composition moves as one. */}
+      {/* STAGE â€” the whole composition moves as one. */}
       <div
         data-scene-stage
         className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
       >
         <div className="prec-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
-            03 — PRECISION
+            03 â€” PRECISION
           </p>
           <h2
             id="precision-title"
@@ -149,7 +93,7 @@ export default function Precision() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-center lg:gap-20">
+        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:items-center lg:gap-20">
           {/* The five results */}
           <ol className="prec-list">
             {PRECISION_OUTCOMES.map((outcome, i) => {
@@ -175,36 +119,7 @@ export default function Precision() {
             })}
           </ol>
 
-          {/* Reference figure */}
-          <div className="prec-visual will-anim">
-            {/* The figure is this scene's visual plane. */}
-            <div data-scene-plane="visual">
-              <div
-                className="relative overflow-hidden"
-                style={{ perspective: "1200px" }}
-              >
-                <div className="prec-tilt img-vignette relative aspect-[4/5] w-full will-anim sm:aspect-[3/2] lg:aspect-[4/5]">
-                  <Image
-                    src="/images/precision-inspection.jpg"
-                    alt="A lapping plate being checked for flatness"
-                    fill
-                    sizes="(min-width: 1024px) 420px, 100vw"
-                    className="prec-img img-mono object-cover will-anim"
-                  />
-                  <div className="precision-image-overlay absolute inset-0" />
-                  <div
-                    className="prec-scan absolute inset-x-0 top-0 h-1/3"
-                    aria-hidden
-                  />
-                </div>
-              </div>
-              <div className="border-b border-line py-3.5">
-                <p className="mono-label text-[11.5px] tracking-[0.15em] text-dim">
-                  FIG. 03 — CHECKING A SURFACE FOR FLATNESS
-                </p>
-              </div>
-            </div>
-          </div>
+          <CrossfadeGallery images={PRECISION_IMAGES} className="prec-visual" caption="FIG. 03 — PLATES, SURFACES & LAPPING EQUIPMENT" />
         </div>
 
         {/* Into 04 */}
