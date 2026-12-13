@@ -11,7 +11,7 @@ export const PRODUCTS: Product[] = [
     ["double-lapping", "Double sided lapping machines", "Lapping both faces of a component in the same cycle."],
     ["fine-grinding", "Double sided fine grinding machines", "Fine grinding equipment for processing both component faces."],
     ["polishing", "Polishing machines", "Equipment for the polishing stage of surface finishing."],
-  ].map(([id, name, description]) => ({ id, name, description, kind: "machine" as const, status: "verified" as const, source: "data.ts: SOLUTION_GROUPS / PRECISION_OUTCOMES" })),
+  ].map(([id, name, description]) => ({ id, name, description, image: `/images/solution/${id}.${id === "lapping" || id === "polishing" ? "webp" : "svg"}`, kind: "machine" as const, status: "verified" as const, source: "data.ts: SOLUTION_GROUPS / PRECISION_OUTCOMES" })),
   ...[
     ["plates", "Lapping plates", "The working surface used in the lapping process.", "lapping-plate"],
     ["rings", "Conditioning rings", "Tooling that helps keep the lapping plate true as it wears.", "conditioning-rings"],

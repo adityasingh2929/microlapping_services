@@ -2,35 +2,6 @@
 
 import { useEffect, useRef } from "react";
 
-/**
- * Native document scrolling.
- *
- * This component deliberately does not create a Lenis instance, intercept
- * wheel/touch input, pin sections, or replace the browser scrollbar. The
- * browser owns all normal page scrolling. The small helpers remain exported
- * so the now-unmounted legacy StoryScroll component still type-checks if it
- * remains in the project.
- */
-export function setPresentationScroll(top: number) {
-  window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
-}
-
-export function holdPresentationScroll() {
-  // Native page scrolling is never locked by the site-level scroll wrapper.
-  return () => {};
-}
-
-export function scrollPresentationTo(top: number) {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({
-    top: Math.max(0, top),
-    behavior: reducedMotion ? "auto" : "smooth",
-  });
-
-  // Return an interruption handler for compatibility with the old controller.
-  return () => window.scrollTo({ top: window.scrollY, behavior: "auto" });
-}
-
 export default function SmoothScroll({
   children,
 }: {
@@ -55,11 +26,7 @@ export default function SmoothScroll({
       const quote = document.querySelector<HTMLElement>("#quote");
       if (!quote) return;
 
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      quote.scrollIntoView({
-        behavior: reducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
+      quote.scrollIntoView({ behavior: "instant" });
     };
 
     window.addEventListener("scroll", updateProgress, { passive: true });

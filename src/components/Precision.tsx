@@ -6,14 +6,14 @@ import { ArrowRight } from "lucide-react";
 import { PRECISION_OUTCOMES, type PrecisionOutcomeId } from "@/lib/data";
 
 /**
- * 03 â€” PRECISION.
+ * 03 — PRECISION.
  *
  * Answers one question, immediately: "what do these machines help me achieve?"
  * Five results, one short line each. Nothing to click, nothing to work out.
  *
  * The outcomes are iterated from PRECISION_OUTCOMES so the set and its order
  * stay data-driven. DISPLAY holds the plain-language wording shown to
- * visitors â€” a simplification of each approved `description`, quoted above it,
+ * visitors — a simplification of each approved `description`, quoted above it,
  * not a new claim. The technical `points` in the data are deliberately not
  * rendered here: they explain *how* the machine gets there, which belongs to
  * 06 Engineering & Quality rather than to this section.
@@ -71,16 +71,16 @@ export default function Precision() {
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-line"
       />
 
-      {/* ENVIRONMENT â€” sticky, decorative; holds the viewport for this scene. */}
+      {/* ENVIRONMENT — sticky, decorative; holds the viewport for this scene. */}
 
-      {/* STAGE â€” the whole composition moves as one. */}
+      {/* STAGE — the whole composition moves as one. */}
       <div
         data-scene-stage
         className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
       >
         <div className="prec-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
-            03 â€” PRECISION
+            03 — PRECISION
           </p>
           <h2
             id="precision-title"

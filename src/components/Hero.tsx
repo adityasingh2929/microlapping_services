@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Play, Pause } from "lucide-react";
+import { motionQuery, reducedMotion, toggleMotion, subscribeMotion } from "./motion";
 import MachinePresentation from "./MachinePresentation";
 import HeroBackdrop from "./HeroBackdrop";
 
@@ -36,6 +37,9 @@ const QUICK_NAV_LINKS: { label: string; href: string }[] = [
 ];
 
 export default function Hero() {
+  const showMotion = useSyncExternalStore(subscribeMotion, () => matchMedia(motionQuery).matches, () => false);
+  const reduced = useSyncExternalStore(subscribeMotion, reducedMotion, () => true);
+  const motionLabel = reduced ? "Enable animations" : "Reduce motion";
   const brandNav = useRef<HTMLElement>(null);
   const quickNavToggle = useRef<HTMLButtonElement>(null);
   const [isQuickNavOpen, setIsQuickNavOpen] = useState(false);
@@ -146,6 +150,13 @@ export default function Hero() {
         </nav>
 
         <div className="hero-nav__right">
+          {showMotion && (
+            <button type="button" className="motion-toggle" aria-label={motionLabel} title={motionLabel}
+              onClick={toggleMotion}>
+              {reduced ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
+              <span>{motionLabel}</span>
+            </button>
+          )}
           <div aria-label="Micro" className="micro-brand">
             <Image
               src="/logos/amardeep-enterprise-Micro-removebg-preview.png"

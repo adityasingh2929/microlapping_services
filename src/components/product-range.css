@@ -50,3 +50,15 @@
 .quote-item button { text-decoration:underline; }
 @media(max-width:1099px) { .product-media { height:390px; } .product-range .product-media model-viewer { height:340px; } }
 @media(max-width:639px) { .product-range { padding:50px 16px; } .product-range .range-heading { align-items:flex-start; flex-direction:column; } .product-row { padding:20px 0; } .product-row-heading { flex-wrap:wrap; } .product-range h3 { font-size:1.2rem; } .product-media { height:380px; } .product-range .product-media model-viewer { height:330px; } .range-detail-images { grid-template-columns:1fr; } }
+
+/* Text emphasis without changing carousel geometry or translucent surfaces. */
+.product-copy h4 { color: #172b34; }
+.product-copy > p:not(.product-kind) { color: #2d414b; }
+.product-copy .product-kind { color: #354a53; }
+.product-copy .product-fact { color: #76201e !important; }
+.product-row-hint { color: #354a53; }
+.range-details dd { color: #172b34; font-weight: 600; }
+.product-range :is(button, summary, a):focus-visible {
+  outline: 2px solid #8f2927;
+  outline-offset: 3px;
+}

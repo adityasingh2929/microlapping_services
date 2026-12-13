@@ -39,6 +39,7 @@ export default function Company() {
   const [playing, setPlaying] = useState(false);
 
   return (
+    <>
     <section
       id="company"
       data-scene
@@ -51,22 +52,22 @@ export default function Company() {
         data-scene-stage
         className="story-scene__stage mx-auto max-w-[1440px] px-5 py-20 md:px-16 lg:py-24"
       >
-        <div className="co-copy max-w-[640px]">
-          <p className="mono-label text-xs tracking-[0.2em] text-amber">
-            07 — COMPANY
-          </p>
-          <h2
-            id="company-title"
-            className="mt-4 text-[clamp(2rem,4.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.015em]"
-          >
-            {COMPANY_FACTS.name.toUpperCase()}.
-          </h2>
-          <p className="mt-5 max-w-[52ch] text-sm leading-relaxed text-ink">
-            {INTRO}
-          </p>
-        </div>
+        <div id="company-intro">
+          <div className="co-copy max-w-[640px]">
+            <p className="mono-label text-xs tracking-[0.2em] text-amber">
+              07 — COMPANY
+            </p>
+            <h2
+              id="company-title"
+              className="mt-4 text-[clamp(2rem,4.4vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.015em]"
+            >
+              {COMPANY_FACTS.name.toUpperCase()}.
+            </h2>
+            <p className="mt-5 max-w-[52ch] text-sm leading-relaxed text-ink">
+              {INTRO}
+            </p>
+          </div>
 
-        <div className="co-body mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
           {/* Video. Facade first — the YouTube player is only loaded on click. */}
           <div className="co-video">
             {/* The film is this scene's visual plane. */}
@@ -115,7 +116,8 @@ export default function Company() {
             </div>
           </div>
 
-          <div className="co-aside">
+        </div>
+          <div id="principles" className="co-aside">
             <dl>
               {PRINCIPLES.map((principle) => (
                 <div
@@ -166,8 +168,10 @@ export default function Company() {
               </a>
             </div>
           </div>
-        </div>
-
+      </div>
+    </section>
+    <section id="credentials" className="story-scene">
+      <div className="story-scene__stage mx-auto max-w-[1440px] px-5 md:px-16">
         <section
           aria-labelledby="company-credentials-title"
           className="co-credentials mt-12 border-t border-line pt-7 lg:mt-16"
@@ -240,5 +244,6 @@ export default function Company() {
         </section>
       </div>
     </section>
+    </>
   );
 }

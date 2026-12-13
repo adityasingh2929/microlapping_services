@@ -81,6 +81,7 @@ export default function Reach() {
   )}`;
 
   return (
+    <>
     <section
       id="reach"
       data-scene
@@ -140,6 +141,10 @@ export default function Reach() {
         </div>
 
         {/* Part B — where the machines have gone. */}
+      </div>
+    </section>
+    <section id="exports" className="story-scene">
+      <div className="story-scene__stage mx-auto max-w-[1440px] px-5 md:px-16">
         <div className="reach-world mt-16 lg:mt-20">
           <h3 className="max-w-[640px] text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
             SHOWING EXPORTS.
@@ -302,11 +307,16 @@ export default function Reach() {
               : "Domestic India map selected"}
           </div>
 
+        </div>
+      </div>
+    </section>
+    <section id="exhibitions" className="story-scene">
+      <div className="story-scene__stage mx-auto max-w-[1440px] px-5 md:px-16">
           {/* Part C — evidence, not decoration. One restrained strip of stand
               photographs, kept small and secondary to the location and the
               map above it. Each year is the year on the supplied file; no
               event, venue or outcome is claimed. */}
-          <div id="exhibitions" className="reach-shows mt-14 border-t border-line pt-6">
+          <div className="reach-shows mt-14 border-t border-line pt-6">
             <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
               Seen at industry exhibitions
             </p>
@@ -321,8 +331,8 @@ export default function Reach() {
               ))}
             </ul>
           </div>
-        </div>
       </div>
     </section>
+    </>
   );
 }

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 function harness({ reduced = false, width = 1200, count = 6 } = {}) {
   let cursor = 0, now = 0, tree, observe;
   const hooks = [], effects = [], intervals = new Set(), timeouts = [], events = {};
-  const root = { contains: () => false, querySelector: () => ({ getBoundingClientRect: () => ({ width: width - 100 }) }) };
+  const root = { contains: () => false, querySelector: selector => selector === ".machine-detail[open]" ? null : ({ getBoundingClientRect: () => ({ width: width - 100 }) }) };
   const react = {
     useRef(value) { const i = cursor++; return hooks[i] ??= { current: value }; },
     useState(value) { const i = cursor++; if (!(i in hooks)) hooks[i] = value; return [hooks[i], next => { hooks[i] = typeof next === 'function' ? next(hooks[i]) : next; }]; },
@@ -14,7 +14,7 @@ function harness({ reduced = false, width = 1200, count = 6 } = {}) {
     useEffect(fn, deps) { const i = cursor++; const prior = hooks[i]; if (!prior || deps.some((d, j) => d !== prior.deps[j])) { effects.push(() => { prior?.cleanup?.(); hooks[i] = { deps, cleanup: fn() }; }); } },
   };
   const jsx = (type, props, key) => ({ type, props, key });
-  const document = { hidden: false, addEventListener: (n, fn) => { events[n] = fn; }, removeEventListener() {} };
+  const document = { querySelector: () => null, hidden: false, addEventListener: (n, fn) => { events[n] = fn; }, removeEventListener() {} };
   const exports = {};
   const source = ts.transpileModule(fs.readFileSync('src/components/Range.tsx','utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText;
   const deps = { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, '@/lib/products': { PRODUCTS: [] }, './quote-store': {}, 'next/image': {}, './MachineViewer': {}, './QuoteItems': {}, './showcase.css': {}, './product-range.css': {} };

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440">
+<title>Lapping between opposing plates</title>
+<defs><linearGradient id="edge"><stop stop-color="#294553"/><stop offset=".52" stop-color="#7495a1"/><stop offset="1" stop-color="#203a47"/></linearGradient>
+<g id="plate"><path d="M50 0v36a170 53 0 0 0 340 0V0" fill="url(#edge)"/><ellipse cx="220" rx="170" ry="53" fill="#dae4e5" stroke="#617c88" stroke-width="2"/>
+<ellipse cx="220" rx="128" ry="39" fill="none" stroke="#859ca4" stroke-width="2"/>
+<ellipse cx="220" rx="52" ry="16" fill="#536f7c"/></g></defs>
+<use href="#plate" y="304"/><g fill="#bd7652" stroke="#84462d" stroke-width="2">
+<g transform="translate(145 211)"><path d="M-48 0v14a48 15 0 0 0 96 0V0"/><ellipse rx="48" ry="15" fill="#edb68b"/><ellipse rx="17" ry="5" fill="#815440"/></g><g transform="translate(292 211)"><path d="M-48 0v14a48 15 0 0 0 96 0V0"/><ellipse rx="48" ry="15" fill="#edb68b"/><ellipse rx="17" ry="5" fill="#815440"/></g><g transform="translate(218 249)"><path d="M-48 0v14a48 15 0 0 0 96 0V0"/><ellipse rx="48" ry="15" fill="#edb68b"/><ellipse rx="17" ry="5" fill="#815440"/></g></g>
+<use href="#plate" y="111"/><path d="M190 40v70a30 9 0 0 0 60 0V40" fill="url(#edge)"/><ellipse cx="220" cy="40" rx="30" ry="9" fill="#a6b9bf"/></svg>

@@ -38,6 +38,7 @@ export default function Solution() {
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const [slide, setSlide] = useState<Slide | null>(null);
+  const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -60,12 +61,12 @@ export default function Solution() {
   }, []);
 
   useEffect(() => {
-    if (!visible || slide) return;
+    if (!visible || slide || hovered) return;
     const timer = window.setTimeout(() => {
       setSlide(previous => previous ?? { to: (current + 1) % SOLUTION_GROUPS.length, phase: "prepare" });
     }, HOLD_MS);
     return () => window.clearTimeout(timer);
-  }, [current, slide, visible]);
+  }, [current, slide, visible, hovered]);
 
   useEffect(() => {
     if (slide?.phase !== "prepare") return;
@@ -114,7 +115,9 @@ export default function Solution() {
         </div>
 
         <div className="mt-9 border border-line bg-bg/65" data-moving={slide?.phase === "moving"}>
-          <div role="group" aria-label="Solution categories" className="grid grid-cols-2 gap-px border-b border-line md:grid-cols-4">
+          <div role="group" aria-label="Solution categories"
+            onPointerEnter={e => { if (e.pointerType === "mouse") setHovered(true); }}
+            onPointerLeave={() => setHovered(false)} className="grid grid-cols-2 gap-px border-b border-line md:grid-cols-4">
             {SOLUTION_GROUPS.map((group, index) => {
               const label = <><span className="mono-label text-[10px] opacity-70">{group.index}</span>{group.title}</>;
               return (
@@ -145,7 +148,7 @@ export default function Solution() {
                 const activeId = active.id;
                 const visuals = SUPPORTING_VISUALS[activeId];
                 return (
-                  <div key={activeId} inert={index !== current} aria-hidden={index !== current}
+                  <div key={activeId} data-category={activeId} inert={index !== current} aria-hidden={index !== current}
                     className="col-start-1 row-start-1 grid min-w-0 md:grid-cols-2"
                     style={{
                       visibility: index === current || index === slide?.to ? "visible" : "hidden",
@@ -165,21 +168,22 @@ export default function Solution() {
                     </div>
                     <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line bg-amber/5 p-4 md:border-t-0 md:border-l md:p-6">
                       {visuals.map((visual) => (
-<figure key={visual.src} className={visuals.length === 1 ? "w-full" : "w-[calc(50%-0.5rem)]"}>
-  <div className={visuals.length === 1 ? "relative h-52 md:h-64" : activeId === "machinery" ? "relative aspect-[3/4]" : "relative h-24 sm:h-32"}>
-    <Image
-      loading="eager"
-      src={visual.src}
-      alt=""
-      fill
-      sizes={visuals.length === 1 ? "(min-width: 768px) 40vw, 85vw" : "(min-width: 768px) 20vw, 40vw"}
-      className={`object-contain ${activeId === "process" ? "scale-[2.4]" : ""}`}
-    />
-  </div>
-  <figcaption className={`mono-label mt-3 text-center text-[10px] uppercase tracking-widest text-dim ${activeId === "process" ? "translate-y-20" : ""}`}>
-    {visual.label}
-  </figcaption>
-</figure>                      ))}
+                        <figure key={visual.src} className={visuals.length === 1 ? "w-full" : "w-[calc(50%-0.5rem)]"}>
+                          <div className={visuals.length === 1 ? "relative h-52 md:h-64" : activeId === "machinery" ? "relative aspect-[3/4]" : "relative h-24 sm:h-32"}>
+                            <Image
+                              loading="eager"
+                              src={visual.src}
+                              alt=""
+                              fill
+                              sizes={visuals.length === 1 ? "(min-width: 768px) 40vw, 85vw" : "(min-width: 768px) 20vw, 40vw"}
+                              className="object-contain"
+                            />
+                          </div>
+                          <figcaption className="mono-label mt-3 text-center text-[10px] uppercase tracking-widest text-dim">
+                            {visual.label}
+                          </figcaption>
+                        </figure>
+                      ))}
                     </div>
                   </div>
                 );
