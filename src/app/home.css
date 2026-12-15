@@ -1,3 +1,20 @@
+@keyframes content-enter {
+  from { opacity: 0; translate: 0 30px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* The site's motion toggle can explicitly opt in on a reduced-motion device. */
+@media screen {
+  [data-reveal="waiting"]:not(:focus-within) { opacity: 0; }
+  [data-reveal="enter"] {
+    animation: content-enter 850ms cubic-bezier(.22, .6, .32, 1) var(--reveal-delay) backwards;
+    animation-duration: 850ms !important;
+  }
+  [data-reveal="enter"]:focus-within {
+    animation-delay: -850ms;
+  }
+}
+
 #main #home {
   min-height: calc(100vh - var(--site-header));
   min-height: calc(100dvh - var(--site-header));
@@ -39,7 +56,7 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
 #main #home .hero-composition { min-height:0; width:100%; }
 #home .hero-machines { height:clamp(350px,calc(100dvh - var(--site-header) - 28px),900px); }
 #main .product-range { overflow: visible; padding:0; }
-#main .product-range > :is(#machines,#accessories,.range-details) { padding-inline:clamp(16px,4vw,76px); }
+#main .product-range > :is(#machines,#accessories) { padding-inline:clamp(16px,4vw,76px); }
 #main .product-range > :is(#machines,#accessories) { padding-block:12px; }
 #main .range-heading { margin-bottom:clamp(6px,1.6dvh,20px); }
 #main .range-heading h2 { margin:0; line-height:1.2; }
@@ -53,7 +70,7 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
 #main .product-copy > p { line-height:1.4; }
 #main .product-row-hint { padding-top:8px; }
 #main .product-add { padding:10px; min-height:42px; }
-#main .range-details { padding-block:44px; }
+
 #main .application-plate { max-height:48dvh; object-fit:contain; border:0; }
 #main .app-row { padding-block:clamp(5px,1dvh,14px); gap:3px; }
 #main .app-row h3 { font-size:clamp(1rem,1.45vw,1.45rem); }
@@ -63,8 +80,6 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
 #process details p { padding-bottom:10px; }
 #company .co-aside :is(dl > div,div.border-t) { padding-block:9px; margin-top:0; }
 #company .co-video > div > div { max-height:45dvh; margin-inline:auto; }
-#main .co-credentials { padding-top:0; border-top:none; margin-top:0; }
-#main .co-credentials li { padding-block:12px; }
 #main .reach-world { margin-top:0; }
 #exports :is(.mt-10,.mt-8) { margin-top:14px; }
 #exports [data-scene-plane] { padding:10px; }
@@ -105,15 +120,13 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
   #solution .sol-track figcaption { font-size:10px; letter-spacing:.04em; line-height:1.25; }
   #main .application-plate { max-height:17dvh; }
   #main .app-row { padding-block:4px; }
-  #main .co-credentials ul { margin-top:10px; }
-  #main .co-credentials li { padding-block:8px; }
   #exports [data-scene-plane] svg { max-height:26dvh; }
   #exports [role=tabpanel] { gap:10px; }
   #exports li.flex { padding-block:3px; }
 }
 @media(max-width:639px) {
   #main .range-heading { position:relative; gap:0; }
-  #main .quote-list-control { position:absolute; right:0; top:-10px; padding:9px 10px; font-size:14px; }
+  #main .range-heading .quote-list-control { position:absolute; right:0; top:-10px; padding:9px 10px; font-size:14px; }
   #main .range-heading h2 { margin-top:12px; }
   #main .range-heading p { font-size:14px; }
   #main .range-heading .eyebrow { font-size:11px; }

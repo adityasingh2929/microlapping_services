@@ -1,5 +1,6 @@
 "use client";
 
+import FactoryFilm from "./FactoryFilm";
 import { useRef } from "react";
 import CrossfadeGallery from "./CrossfadeGallery";
 import { ArrowRight } from "lucide-react";
@@ -119,7 +120,9 @@ export default function Precision() {
             })}
           </ol>
 
-          <CrossfadeGallery images={PRECISION_IMAGES} className="prec-visual" caption="FIG. 03 — PLATES, SURFACES & LAPPING EQUIPMENT" />
+          <FactoryFilm slot="precision" label="Surface finishing" className="prec-visual">
+            <CrossfadeGallery images={PRECISION_IMAGES} className="prec-visual" caption="FIG. 03 — PLATES, SURFACES & LAPPING EQUIPMENT" />
+          </FactoryFilm>
         </div>
 
         {/* Into 04 */}

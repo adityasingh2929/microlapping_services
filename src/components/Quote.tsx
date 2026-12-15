@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { ContactOptions } from "./ContactCTA";
 import { trackContact } from "@/lib/analytics";
+import "./quote-layout.css";
 import QuoteItems from "./QuoteItems";
 import { useQuoteList } from "./quote-store";
 import { RANGE_MACHINES } from "@/lib/showcase";
@@ -184,9 +185,14 @@ export default function Quote() {
   return (
     <section ref={root} id="quote" aria-labelledby="quote-title" className="relative">
       <div className="relative overflow-hidden">
-        <div className="relative mx-auto flex max-w-[1440px] flex-col items-center gap-12 px-5 py-24 md:px-16 lg:flex-row lg:justify-between lg:py-28">
+        <form
+          className="quote-layout relative mx-auto grid max-w-[1280px] items-start gap-8 px-5 py-12 md:px-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14 lg:py-20"
+          onFocus={() => { if (!started.current) { started.current = true; trackContact("quote_form_started", selectedMachine || undefined); } }}
+          onSubmit={submitEnquiry}
+          aria-busy={status === "submitting"}
+        >
           {/* Copy */}
-          <div className="quote-copy max-w-[420px]">
+          <div className="quote-copy min-w-0 lg:pt-7">
             <p className="mono-label text-xs tracking-[0.2em] text-amber">
               10 — REQUEST A QUOTE
             </p>
@@ -199,21 +205,16 @@ export default function Quote() {
               WHAT YOU NEED.
             </h2>
             <p className="mt-5 text-sm leading-relaxed text-dim">
-              Tell us about the part you want to finish, and what it is made
-              from. We will come back to you.
+              Tell us what material you’re working with and the finish you need. We’ll get back to you.
             </p>
             <ContactOptions product={selectedMachine || undefined} />
+            <fieldset disabled={status === "submitting" || status === "success"} className="mt-8 min-w-0 border-t border-line pt-5">
+              <QuoteItems />
+            </fieldset>
           </div>
 
-          {/* Form */}
-          <form
-            className="quote-form w-full max-w-[500px] rounded-[3px] bg-card/75 p-5 sm:p-8 will-anim md:p-10"
-            onFocus={() => { if (!started.current) { started.current = true; trackContact("quote_form_started", selectedMachine || undefined); } }}
-            onSubmit={submitEnquiry}
-            aria-busy={status === "submitting"}
-          >
+          <div className="quote-form min-w-0 rounded-[3px] border border-line bg-white/90 p-5 sm:p-7 will-anim">
             <fieldset disabled={status === "submitting" || status === "success"} className="min-w-0">
-            <QuoteItems />
             <h3 className="text-[22px] font-semibold text-card-ink">
               Request a Quote
             </h3>
@@ -221,9 +222,9 @@ export default function Quote() {
               Fields marked * are required.
             </p>
 
-            <div className="mt-6 grid gap-x-7 gap-y-5 sm:grid-cols-2">
+            <div className="mt-5 grid gap-x-7 gap-y-3 sm:grid-cols-2">
               {FIELDS.map((f) => (
-                <div key={f.id} className="field-underline pb-2.5">
+                <div key={f.id} className="field-underline pb-1">
                   <label
                     htmlFor={fieldDomId(f.id)}
                     className="mono-label block text-[11.5px] tracking-[0.15em] text-card-muted"
@@ -244,12 +245,12 @@ export default function Quote() {
               ))}
             </div>
 
-            <div className="field-underline mt-5 pb-2.5">
+            <div className="field-underline mt-3 pb-1">
               <label
                 htmlFor="application"
                 className="mono-label block text-[11.5px] tracking-[0.15em] text-card-muted"
               >
-                Product / Machine of Interest (optional)
+                Product or service of interest (optional)
               </label>
               <input
                 id="application"
@@ -266,12 +267,12 @@ export default function Quote() {
             </div>
 
             <datalist id="quote-products">{RANGE_MACHINES.map(machine => <option key={machine.key} value={machine.name} />)}</datalist>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <div className="field-underline pb-2.5">
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="field-underline pb-1">
                 <label htmlFor="quote-quantity" className="block text-sm text-card-dim">Quantity (optional)</label>
                 <input id="quote-quantity" name="quantity" type="number" min="1" max="999999" step="1" className="mt-2 w-full bg-transparent text-card-ink" />
               </div>
-              <div className="field-underline pb-2.5">
+              <div className="field-underline pb-1">
                 <label htmlFor="quote-preferred" className="block text-sm text-card-dim">Preferred contact (optional)</label>
                 <select id="quote-preferred" name="preferredContact" className="mt-2 w-full bg-card text-card-ink">
                   <option value="">No preference</option><option value="email">Email</option><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option>
@@ -292,7 +293,7 @@ export default function Quote() {
               />
             </div>
 
-            <div className="field-underline mt-5 pb-2.5">
+            <div className="field-underline mt-3 pb-1">
               <label
                 htmlFor="requirements"
                 className="mono-label block text-[11.5px] tracking-[0.15em] text-card-muted"
@@ -304,7 +305,7 @@ export default function Quote() {
                 name="requirements"
                 required
                 maxLength={4000}
-                rows={3}
+                rows={2}
                 className="mt-1.5 w-full resize-none bg-transparent text-sm text-card-ink outline-none"
                 placeholder=" "
               />
@@ -374,8 +375,8 @@ export default function Quote() {
                 {errorMessage || "Please complete the required fields."}
               </p>
             )}
-          </form>
-        </div>
+          </div>
+        </form>
       </div>
     </section>
   );

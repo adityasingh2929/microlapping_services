@@ -9,7 +9,18 @@ function load(file, deps = {}, env = {}) {
   vm.runInNewContext(source, { exports, require: key => { if (!(key in deps)) throw Error(`Unexpected dependency ${key}`); return deps[key]; }, process: { env }, console: { error() {} }, Response, Request, URL, TextEncoder });
   return exports;
 }
-const products = load('src/lib/products.ts', { './showcase': load('src/lib/showcase.ts') });
+const catalogue = load('src/lib/catalogue.ts');
+const products = load('src/lib/products.ts', { './showcase': load('src/lib/showcase.ts'), './catalogue': catalogue });
+test('every catalogue listing has a family, detail copy and a unique quotable ID', () => {
+  const items = products.PRODUCTS.map(({ id, listing }) => {
+    assert.match(id, /^[a-z0-9-]+$/);
+    assert.ok(catalogue.families[listing.family] && listing.ask && listing.description);
+    return { id, quantity: 1 };
+  });
+  assert.ok(products.FEATURED_PRODUCTS.every(p => p.listing && (p.machine || p.image)));
+  assert.equal(products.normalizeQuote(items).length, items.length);
+  assert.equal(validation.validateEnquiryPayload({ ...payload, items }).ok, true);
+});
 const validation = load('src/lib/enquiry.ts', { './products': products });
 const payload = { name: 'Test Buyer', email: 'buyer@example.com', phone: '+91 1234567890', requirements: 'Test requirements', consent: true, enquiryType: 'machine-specific-quote', machineApplication: 'Machine & accessories', quantity: '2', preferredContact: 'email' };
 test('validation rejects missing/invalid required fields, spam and excessive data', () => {

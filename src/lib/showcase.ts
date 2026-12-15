@@ -7,7 +7,7 @@ export const RANGE_MACHINES = [
     "poster": "machine-poster.png?v=a433685b4d7c",
     "watermark": "MLP 42",
     "eyebrow": "MACHINE 1 / MICRO MLP 42",
-    "intro": "Meet the Micro MLP 42 lapping machine. Explore its working assembly, pneumatic controls and every considered detail.",
+    "intro": "Single-sided pneumatic lapping with three independently controlled heads and perforated work inserts.",
     "strip": [
       [
         "MODEL",
@@ -62,7 +62,7 @@ export const RANGE_MACHINES = [
       ],
       [
         "Machine",
-        "Micro Lapping Machine"
+        "Single-sided pneumatic lapping machine"
       ],
       [
         "Model",
@@ -94,11 +94,11 @@ export const RANGE_MACHINES = [
     "poster": "blue-poster.png?v=37145edd385e",
     "watermark": "MICRO",
     "eyebrow": "MACHINE 2 / MICRO",
-    "intro": "Explore the blue Micro lapping machine, with three working stations, a silver working surface and air controls mounted at the operator’s side.",
+    "intro": "Single-sided pneumatic lapping with three slotted rings and front-mounted air controls.",
     "strip": [
       [
         "MACHINE",
-        "Machine 2",
+        "MLP 42",
         ""
       ],
       [
@@ -149,11 +149,11 @@ export const RANGE_MACHINES = [
       ],
       [
         "Machine",
-        "Micro Lapping Machine"
+        "Single-sided pneumatic lapping machine"
       ],
       [
-        "Configuration",
-        "Blue machine"
+        "Model",
+        "MLP 42"
       ],
       [
         "Working stations",

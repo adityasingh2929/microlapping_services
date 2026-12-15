@@ -18,8 +18,7 @@ export interface IndiaMapMarker {
   y: number;
 }
 
-// Coordinates are in the SVG's geographic drawing space. The first ten map
-// to the left panel column and the second ten to the right panel column.
+// Coordinates are in the SVG's geographic drawing space.
 export const INDIA_MAP_MARKERS: IndiaMapMarker[] = [
   { code: "DEL", stateCode: "DL", name: "Delhi", x: 166, y: 31 },
   { code: "BOM", stateCode: "MH", name: "Mumbai", x: 144, y: 66 },
@@ -27,6 +26,7 @@ export const INDIA_MAP_MARKERS: IndiaMapMarker[] = [
   { code: "MAA", stateCode: "TN", name: "Chennai", x: 187, y: 94 },
   { code: "CCU", stateCode: "WB", name: "Kolkata", x: 216, y: 63 },
   { code: "AMD", stateCode: "GJ", name: "Ahmedabad", x: 145, y: 54 },
+  { code: "RAJ", stateCode: "GJ", name: "Rajkot", x: 136, y: 58 },
   { code: "LKO", stateCode: "UP", name: "Lucknow", x: 184, y: 43 },
   { code: "ATQ", stateCode: "PB", name: "Amritsar", x: 160, y: 25 },
   { code: "JAI", stateCode: "RJ", name: "Jaipur", x: 158, y: 48 },

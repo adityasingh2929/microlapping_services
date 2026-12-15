@@ -1,0 +1,12 @@
+#services { padding:clamp(38px,6vw,96px) clamp(18px,5vw,88px); color:#172b34; background:#f8faf8ed; }
+.services-heading p, .service-grid span { font:600 12px monospace; color:#8f2927; letter-spacing:.12em; }
+.services-heading h2 { font-size:clamp(36px,4.6vw,76px); letter-spacing:-.055em; font-weight:600; margin-bottom:24px; }
+.service-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.service-grid article { padding:24px; display:flex; flex-direction:column; gap:14px; background:white; border-top:2px solid #aabbbf; scroll-margin-top:24px; }
+.service-grid article:target { border-color:#8f2927; background:#f6efea; }
+.service-grid h3 { font-size:clamp(21px,1.8vw,32px); letter-spacing:-.035em; font-weight:600; line-height:1.18; }
+.service-grid p { color:#384f59; line-height:1.65; }
+.service-grid a { display:flex; gap:6px; align-items:center; margin-top:auto; padding-top:12px; color:#8f2927; font-weight:600; }
+.service-grid a:hover { text-decoration:underline; }
+@media(max-width:1000px) { .service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:660px) { .service-grid { grid-template-columns:1fr; gap:14px; } }

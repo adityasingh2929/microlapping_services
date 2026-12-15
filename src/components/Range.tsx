@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import Image from "next/image";
-import { PRODUCTS, type Product } from "@/lib/products";
+import { FEATURED_PRODUCTS as PRODUCTS, type Product } from "@/lib/products";
+import Catalogue from "./Catalogue";
 import MachineDetailDemo from "./MachineDetailDemo";
 import QuoteItems from "./QuoteItems";
 import { useQuoteList } from "./quote-store";
@@ -119,23 +119,20 @@ export function ProductRow({ title, products, stagger = 0 }: { title: string; pr
     <p className="product-row-hint">{canMove ? "Use the arrows or swipe below the previews to explore." : "All products in this category are shown. Sliding requires at least one additional product beyond the visible columns."} {title === "Machines" && "Drag inside a 3D preview to rotate; pinch or scroll to zoom."}</p>
   </div>;
 }
-export default function Range() {
+export default function Range({ photos }: { photos: Record<string, string> }) {
   const { items } = useQuoteList();
   const dialog = useRef<HTMLDialogElement>(null);
   return <section className="machine-showcase product-range" aria-labelledby="range-title">
     <div id="machines">
       <div className="range-heading"><div><p className="eyebrow">02 / EXPLORE THE RANGE</p><h2 id="range-title">Our Product Range</h2><p>Explore the machines and essentials behind a precision finish.</p></div>
-        <button type="button" className="quote-list-control" onClick={() => dialog.current?.showModal()}>Quote list ({items.length})</button></div>
+        <div className="range-actions"><a href="#catalogue">Browse full catalogue ↓</a>
+        <button type="button" className="quote-list-control" onClick={() => dialog.current?.showModal()}>Quote list ({items.length})</button></div></div>
       <ProductRow title="Machines" products={PRODUCTS.filter(p => p.kind === "machine")} />
     </div>
     <div id="accessories">
       <ProductRow title="Accessories & Consumables" products={PRODUCTS.filter(p => p.kind === "accessory")} stagger={700} />
     </div>
-    <div id="specifications" className="range-details"><h3>Machine details & verified specifications</h3>
-      {PRODUCTS.filter(p => p.machine).map(product => <details key={product.id}><summary>{product.name}</summary><p>{product.machine!.note}</p><dl>{product.machine!.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-        <div className="range-detail-images">{product.machine!.details.map(detail => <div key={detail.title}><Image src={`/showcase/${detail.image}`} alt={detail.alt} width={360} height={240} /><h4>{detail.title}</h4><p>{detail.description}</p></div>)}</div>
-      </details>)}<a href="/brochure/amardeep-enterprise-brochure.pdf" target="_blank" rel="noreferrer">View the full machine brochure (PDF)</a>
-    </div>
+    <Catalogue photos={photos} viewQuote={() => dialog.current?.showModal()} />
     <dialog ref={dialog} className="quote-dialog" aria-labelledby="quote-dialog-title" data-lenis-prevent><h2 id="quote-dialog-title">Your quote list</h2><button type="button" className="quote-close" onClick={() => dialog.current?.close()}>Close</button><QuoteItems /><p>Selections are saved on this browser. Adding a product does not send an enquiry.</p><a href="#quote" onClick={() => dialog.current?.close()}>Continue to enquiry form</a></dialog>
     <span className="sr-only" role="status">{items.length} products in your quote list.</span>
   </section>;

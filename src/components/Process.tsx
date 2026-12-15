@@ -1,3 +1,4 @@
+import FactoryFilm from "./FactoryFilm";
 import CrossfadeGallery from "./CrossfadeGallery";
 import { ArrowRight, Plus } from "lucide-react";
 import { PROCESS_STEPS } from "@/lib/data";
@@ -41,7 +42,9 @@ export default function Process() {
         </div>
 
         <div className="mt-9 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
-          <CrossfadeGallery images={PROCESS_IMAGES} neutral caption="Inside the Ahmedabad works" />
+          <FactoryFilm slot="process" label="Inside the Ahmedabad works">
+            <CrossfadeGallery images={PROCESS_IMAGES} neutral caption="Inside the Ahmedabad works" />
+          </FactoryFilm>
           <div className="border-t border-line">
             {PROCESS_STEPS.map((step, index) => (
               <details key={step.id} name="engineering-capabilities" open={index === 0} className="group border-b border-line">

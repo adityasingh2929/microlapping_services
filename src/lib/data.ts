@@ -466,7 +466,10 @@ export interface CompanyCredential {
   title: string;
   issuer: string;
   detail: string;
-  dateLine: string;
+  preview?: string;
+  large?: string;
+  facts: [string, string][];
+  directives?: string;
   href: string;
 }
 
@@ -504,37 +507,37 @@ export const COMPANY_CAPABILITIES: CompanyCapability[] = [
   },
 ];
 
-/**
- * Visible document details transcribed from the three company-supplied images
- * in public/certificates. Dates are shown exactly because two documents have
- * expired; the site must not imply that either remains current.
- */
 export const COMPANY_CREDENTIALS: CompanyCredential[] = [
   {
     id: "iso-9001-registration",
-    documentType: "Quality management registration",
+    documentType: "Quality management system",
     title: "ISO 9001:2015",
-    issuer: "Royal Stancert B.V.",
+    issuer: "ROHS Certification Pvt. Ltd.",
     detail: "Manufacturing and supply of lapping and polishing machines.",
-    dateLine: "Issued 20 Jun 2018 · expired 19 Jun 2021",
-    href: "/certificates/amardeep-enterprise-certificate-qcqiplpp4k256chixrirx0w699apf4d4ikwpx3z9nk.jpg",
+    facts: [["Certificate no.", "24DQMP42"], ["Issued", "06 Mar 2024"], ["Expiry", "05 Mar 2027"]],
+    href: "/certificates/iso-9001.pdf",
+    preview: "/certificates/iso-9001.webp",
+    large: "/certificates/iso-9001-large.webp",
   },
   {
     id: "machinery-compliance",
-    documentType: "Compliance document",
-    title: "Certificate of Compliance",
-    issuer: "Allied Quality Standards Certification",
-    detail: "2006/42/EC Machinery Directive · lapping and polishing machines.",
-    dateLine: "Issued 10 Jun 2021 · expired 09 Jun 2024",
-    href: "/certificates/AMARDEEP-ENTERPRISE-CE-qcqiqwpmm9uhaul9bbu4dp17yiv23zjpd1izwy1l0g.jpg",
+    documentType: "Machinery & electrical compliance",
+    title: "CE \u2014 Certificate of Registration",
+    issuer: "U.S. Certification",
+    detail: "Electrical and machinery requirements for lapping and polishing machines.",
+    directives: "Low Voltage Directive 2014/35/EU and Machinery Directive 2006/42/EC",
+    facts: [["Certificate no.", "IN2608419"], ["Issued", "08 Sep 2026"], ["Recertification due", "08 Sep 2029"]],
+    href: "/certificates/ce-registration.pdf",
+    preview: "/certificates/ce-registration.webp",
+    large: "/certificates/ce-registration-large.webp",
   },
   {
     id: "indiamart-trust",
-    documentType: "Platform trust credential",
+    documentType: "Business trust credential",
     title: "Certificate of Trust",
     issuer: "IndiaMART InterMESH Ltd.",
     detail: "Trusted-member document with company details verified.",
-    dateLine: "No issue or expiry date shown",
+    facts: [["Member", "Amardeep Enterprise"], ["Issue and expiry dates", "Not shown"]],
     href: "/certificates/2-qcqjb48pk1iex18hb2bczlfzqr95lpry52gtd42v8g.jpg",
   },
 ];

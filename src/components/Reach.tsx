@@ -1,16 +1,67 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, Play } from "lucide-react";
 import ExhibitionCarousel from "@/components/ExhibitionCarousel";
+import { MoreLocations } from "./DetailPanel";
 import WorldMap, { type MapMarker } from "@/components/WorldMap";
 import IndiaMap, { INDIA_MAP_MARKERS } from "@/components/IndiaMap";
 import {
   CONTACTS,
+  COMPANY_FACTS,
+  VIDEO,
   EXHIBITIONS,
   HOME_COUNTRY,
   REACH_COUNTRIES,
 } from "@/lib/data";
+
+function WorksFilm() {
+  const [playing, setPlaying] = useState(false);
+  return <div className="works-film">
+    <div className="relative aspect-video w-full overflow-hidden border border-line bg-bg">
+      {playing ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${VIDEO.youtubeId}?autoplay=1&rel=0`}
+          title={`${COMPANY_FACTS.name} — machines in operation`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPlaying(true)}
+          aria-label={`Play video: ${COMPANY_FACTS.name} machines in operation`}
+          className="group absolute inset-0 h-full w-full cursor-pointer"
+        >
+          <Image
+            src="/images/workshop/machine-worktable.webp"
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 52vw, 100vw"
+            className="object-cover object-[50%_58%] opacity-90 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
+          />
+          <span
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"
+          />
+          <span className="absolute bottom-5 left-5 flex items-center gap-3 text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-black/30 transition-colors duration-300 group-hover:bg-white group-hover:text-black motion-reduce:transition-none">
+              <Play size={15} aria-hidden fill="currentColor" />
+            </span>
+            <span className="mono-label text-[11px] tracking-[0.15em]">
+              Watch the machines running
+            </span>
+          </span>
+        </button>
+      )}
+    </div>
+    <p className="mt-3 text-xs leading-relaxed text-dim">
+      Machines in operation at our Ahmedabad works.
+    </p>
+  </div>;
+}
 
 /**
  * 08 — WHERE WE ARE.
@@ -46,8 +97,13 @@ const COORDS: Record<string, [lon: number, lat: number]> = {
 
 const DOMESTIC_CITY_COLUMNS = [
   ["Delhi", "Pune", "Rajkot", "Bengaluru", "Kolkata"],
-  ["Mumbai", "Ahmedabad", "Hyderabad", "Chennai", "AND MANY MORE"],
+  ["Mumbai", "Ahmedabad", "Hyderabad", "Chennai"],
 ] as const;
+
+const featuredCities = new Set<string>(DOMESTIC_CITY_COLUMNS.flat());
+const moreCities = INDIA_MAP_MARKERS.filter(m => !featuredCities.has(m.name));
+const featuredCountries = REACH_COUNTRIES.slice(0, 7);
+const moreCountries = REACH_COUNTRIES.slice(7);
 
 export default function Reach() {
   const [mapView, setMapView] = useState<"international" | "domestic">(
@@ -109,38 +165,35 @@ export default function Reach() {
           </p>
         </div>
 
-        {/* Part A — the address, and how to get there.
-            Label, address and link are siblings in one block, so their left
-            edges are the same edge at every width. No column split, no
-            per-breakpoint alignment. */}
-        <div className="reach-place mt-10 border-t border-line pt-6">
-          <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
-            Our works
-          </p>
-          <address className="mt-3 text-sm not-italic leading-relaxed text-ink">
-            {CONTACTS.address.lines.map((line) => (
-              <span key={line} className="block">
-                {line}
+        <div className="reach-place mt-8 grid items-center gap-6 border-t border-line pt-6 md:grid-cols-[0.85fr_1.15fr] md:gap-12">
+          <div>
+            <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
+              Our works
+            </p>
+            <address className="mt-3 text-sm not-italic leading-relaxed text-ink">
+              {CONTACTS.address.lines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+              <span className="block">
+                {CONTACTS.address.city}, {CONTACTS.address.state}-
+                {CONTACTS.address.postalCode}
               </span>
-            ))}
-            <span className="block">
-              {CONTACTS.address.city}, {CONTACTS.address.state}-
-              {CONTACTS.address.postalCode}
-            </span>
-            <span className="block">{CONTACTS.address.country}</span>
-          </address>
-          <a
-            href={directionsHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group mt-6 inline-flex items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
-          >
-            Get directions
-            <ArrowUpRight size={15} aria-hidden className="cta-arrow" />
-          </a>
+              <span className="block">{CONTACTS.address.country}</span>
+            </address>
+            <a
+              href={directionsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-6 inline-flex items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
+            >
+              Get directions
+              <ArrowUpRight size={15} aria-hidden className="cta-arrow" />
+            </a>
+          </div>
+          <WorksFilm />
         </div>
-
-        {/* Part B — where the machines have gone. */}
       </div>
     </section>
     <section id="exports" className="story-scene">
@@ -225,10 +278,10 @@ export default function Reach() {
                 </p>
 
                 <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
-                  Named export markets
+                  Export markets
                 </p>
                 <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                  {REACH_COUNTRIES.map((country) => (
+                  {featuredCountries.map((country) => (
                     <li
                       key={country.code}
                       className="flex items-baseline gap-3 border-b border-line py-2.5 text-sm"
@@ -239,6 +292,7 @@ export default function Reach() {
                       <span className="text-ink">{country.name}</span>
                     </li>
                   ))}
+                  <MoreLocations places={moreCountries} />
                 </ul>
               </div>
             </div>
@@ -277,7 +331,7 @@ export default function Reach() {
                 </p>
 
                 <p className="mono-label mt-8 text-[11px] tracking-[0.15em] text-dim">
-                  Locations shown on source map
+                  Cities served
                 </p>
                 <ul className="mt-3 grid grid-cols-2 gap-x-8">
                   {DOMESTIC_CITY_COLUMNS.map((column) => (
@@ -286,13 +340,12 @@ export default function Reach() {
                         {column.map((city) => (
                           <li
                             key={city}
-                            className={`flex items-baseline border-b border-line py-2.5 text-sm ${
-                              city === "AND MANY MORE" ? "text-dim" : ""
-                            }`}
+                            className="flex items-baseline border-b border-line py-2.5 text-sm"
                           >
                             {city}
                           </li>
                         ))}
+                        {column === DOMESTIC_CITY_COLUMNS[1] && <MoreLocations domestic places={moreCities} />}
                       </ul>
                     </li>
                   ))}

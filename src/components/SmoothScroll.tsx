@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { observeScrollReveals } from "./scrollReveals";
 
 export default function SmoothScroll({
   children,
@@ -8,6 +9,8 @@ export default function SmoothScroll({
   children: React.ReactNode;
 }) {
   const progress = useRef<HTMLSpanElement>(null);
+
+  useEffect(observeScrollReveals, []);
 
   useEffect(() => {
     const updateProgress = () => {

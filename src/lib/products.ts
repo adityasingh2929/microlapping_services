@@ -1,26 +1,57 @@
 import { RANGE_MACHINES, type ShowcaseMachine } from "./showcase";
+import { listings, type Listing } from "./catalogue";
 export interface Product {
   id: string; name: string; description: string; kind: "machine" | "accessory";
-  status: "verified" | "draft"; source: string; machine?: ShowcaseMachine; image?: string;
+  status: "verified" | "draft" | "enquiry"; source: string; machine?: ShowcaseMachine; image?: string;
+  listing?: Listing;
 }
-// Category names and scope are sourced from SOLUTION_GROUPS in data.ts.
-export const PRODUCTS: Product[] = [
-  ...RANGE_MACHINES.map(machine => ({ id: machine.key, name: machine.name, description: machine.intro, kind: "machine" as const, status: "verified" as const, source: "Supplied 3D asset and showcase.ts", machine })),
-  ...[
-    ["lapping", "Lapping machines", "Single side, tabletop, flat and pneumatic platforms."],
-    ["double-lapping", "Double sided lapping machines", "Lapping both faces of a component in the same cycle."],
-    ["fine-grinding", "Double sided fine grinding machines", "Fine grinding equipment for processing both component faces."],
-    ["polishing", "Polishing machines", "Equipment for the polishing stage of surface finishing."],
-  ].map(([id, name, description]) => ({ id, name, description, image: `/images/solution/${id}.${id === "lapping" || id === "polishing" ? "webp" : "svg"}`, kind: "machine" as const, status: "verified" as const, source: "data.ts: SOLUTION_GROUPS / PRECISION_OUTCOMES" })),
-  ...[
-    ["plates", "Lapping plates", "The working surface used in the lapping process.", "lapping-plate"],
-    ["rings", "Conditioning rings", "Tooling that helps keep the lapping plate true as it wears.", "conditioning-rings"],
-    ["paste", "Lapping paste", "A consumable for the lapping process; discuss the grade for your application.", "lapping-paste"],
-    ["oil", "Lapping oil", "A carrier used in the lapping process.", "lapping-oil"],
-    ["abrasives", "Abrasives", "Cutting and finishing media for surface processing.", "abrasive"],
-    ["check-light", "Monochromatic check light", "Used with optical flats to inspect surface flatness.", "monochromatic-check-light"],
-  ].map(([id, name, description, image]) => ({ id, name, description, image: `/images/solution/${image}.png`, kind: "accessory" as const, status: "verified" as const, source: "data.ts: SOLUTION_GROUPS; supplied solution images" })),
+// Order within each belt is independent of the searchable catalogue.
+const photos: [string, string][] = [
+  ["lap-18", "A 457 mm plate with three 170 mm ring openings."],
+  ["lap-24", "A 610 mm lap with three 229 mm ring openings."],
+  ["lap-28", "A 712 mm plate with three stations and a 3 HP drive."],
+  ["pneumatic", "Three pressure heads over a single plate on the pneumatic MLP-24."],
+  ["tabletop", "A compact three-ring station for bench work."],
+  ["flat-lapping", "A floor machine with overhead abrasive feed and a separate console."],
+  ["single-sided", "Three open rings for finishing one face at a time."],
+  ["overhead", "A central head above a circular work area with front panel controls."],
+  ["valve", "An overarm layout with side access for a flanged valve body."],
+  ["valve-twin", "A central ram between two columns above the valve fixture."],
+  ["diamond-paste", "Graded diamond compound for shaping and polishing."],
+  ["diamond-powder", "Synthetic diamond abrasive in grades from 1 to 100 µm."],
+  ["diamond-slurry", "Monocrystalline diamond in a liquid carrier."],
+  ["flatness-gauges", "Dial indicators for checking wear across the lap."],
+  ["check-light", "Single-wavelength illumination for flatness inspection."],
+  ["optical-flats", "A 100 mm reference flat for inspecting reflective faces."],
+  ["rings", "Slotted rings that help control wear on the lap."],
+  ["plates", "A radial groove pattern around a central locating bore."],
+  ["radial", "An annular plate with eight radial grooves."],
+  ["grid", "Intersecting grooves across the working face."],
+  ["plain", "A continuous working face without machined channels."],
+  ["hand-plates", "A stationary round plate for manual lapping."],
+  ["carbon", "A carbon hand lap for bench finishing."],
 ];
+const byId = new Map(listings.map(item => [item.id, item]));
+export const FEATURED_PRODUCTS: Product[] = [
+  ...RANGE_MACHINES.map(machine => ({
+    id: machine.key, name: machine.name, description: machine.intro, kind: "machine" as const,
+    status: "verified" as const, source: "Supplied 3D model", machine, listing: byId.get(machine.key),
+  })),
+  ...photos.map(([id, description]) => {
+    const listing = byId.get(id);
+    if (!listing) throw new Error(`Missing catalogue entry for ${id}`);
+    return {
+      id, name: listing.name, kind: listing.kind, description, listing,
+      image: `/images/range/${id}.webp`, status: "enquiry" as const, source: "Supplied product photographs and catalogue",
+    };
+  }),
+];
+export const PRODUCTS: Product[] = listings.map(listing =>
+  FEATURED_PRODUCTS.find(product => product.id === listing.id) ?? {
+    id: listing.id, name: listing.name, kind: listing.kind, description: listing.description,
+    status: "enquiry", source: "Client range, configuration on request", listing,
+  }
+);
 export interface QuoteItem { id: string; quantity: number }
 export function normalizeQuote(value: unknown): QuoteItem[] {
   if (!Array.isArray(value)) return [];

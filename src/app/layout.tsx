@@ -4,6 +4,7 @@ import { GeistMono } from "geist/font/mono";
 import SmoothScroll from "@/components/SmoothScroll";
 import HeroBackdrop from "@/components/HeroBackdrop";
 import "./globals.css";
+import Footer from "@/components/Footer";
 import { ContactProvider, FloatingWhatsApp } from "@/components/ContactCTA";
 import { defaultContact } from "@/lib/contact";
 
@@ -31,7 +32,7 @@ export default function RootLayout({
           email: process.env.COMPANY_EMAIL?.trim() || defaultContact.email,
           whatsapp: process.env.COMPANY_WHATSAPP_NUMBER?.trim() || "",
         }}>
-          <SmoothScroll>{children}</SmoothScroll>
+          <SmoothScroll>{children}<Footer /></SmoothScroll>
           <FloatingWhatsApp />
         </ContactProvider>
       </body>

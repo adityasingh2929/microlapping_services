@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { RANGE_MACHINES } from "@/lib/showcase";
+import { COMPANY_FACTS } from "@/lib/data";
 import MachineViewer from "./MachineViewer";
 
 export default function MachinePresentation() {
@@ -26,7 +27,10 @@ export default function MachinePresentation() {
 
   return <div className="hero-composition">
     <div className="hero-intro">
-      <Image src="/logos/make-in-india.png" alt="Make in India" width={2000} height={913} sizes="140px" className="india-mark" preload />
+      <div className="origin-marks">
+        <Image src="/logos/make-in-india.png" alt="Make in India" width={2000} height={913} sizes="140px" className="india-mark" preload />
+        <div className="established-mark"><span>EST.</span><strong>{COMPANY_FACTS.established}</strong></div>
+      </div>
       <h1>Precision lapping and polishing machines</h1>
       <p>Manufacturer and supplier of lapping machines in India, exporting lapping machines worldwide.</p>
       <div className="hero-actions">

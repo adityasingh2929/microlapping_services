@@ -31,13 +31,6 @@
 .product-range .product-add { margin-top:auto; width:100%; padding:12px; background:#213a43; color:white; font-size:14px; }
 .product-range .product-add[aria-disabled=true] { background:#dde7e2; color:#25473c; }
 .product-row-hint { padding:20px 14px 0; font-size:12px; color:#415962; }
-.range-details { padding:20px 14px; }
-.range-details details { margin:20px 0; padding:16px; background:#ffffff70; }
-.range-details summary { cursor:pointer; font-weight:600; }
-.range-details dl { max-width:600px; margin:20px 0; }
-.range-details dl div { display:flex; justify-content:space-between; gap:20px; padding:6px 0; }
-.range-detail-images { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin:24px 0; }
-.range-detail-images img { height:200px; width:100%; object-fit:contain; }
 .quote-dialog { margin:auto; width:min(640px,calc(100% - 32px)); max-height:85dvh; overflow:auto; padding:30px; background:#f4f6f5; color:#172b34; }
 .quote-dialog::backdrop { background:#13283088; }
 .quote-dialog .quote-close { display:block; margin:10px 0 20px auto; }
@@ -49,7 +42,7 @@
 .quote-item input { width:65px; padding:6px; border:1px solid #172b3430; }
 .quote-item button { text-decoration:underline; }
 @media(max-width:1099px) { .product-media { height:390px; } .product-range .product-media model-viewer { height:340px; } }
-@media(max-width:639px) { .product-range { padding:50px 16px; } .product-range .range-heading { align-items:flex-start; flex-direction:column; } .product-row { padding:20px 0; } .product-row-heading { flex-wrap:wrap; } .product-range h3 { font-size:1.2rem; } .product-media { height:380px; } .product-range .product-media model-viewer { height:330px; } .range-detail-images { grid-template-columns:1fr; } }
+@media(max-width:639px) { .product-range { padding:50px 16px; } .product-range .range-heading { align-items:flex-start; flex-direction:column; } .product-row { padding:20px 0; } .product-row-heading { flex-wrap:wrap; } .product-range h3 { font-size:1.2rem; } .product-media { height:380px; } .product-range .product-media model-viewer { height:330px; } }
 
 /* Text emphasis without changing carousel geometry or translucent surfaces. */
 .product-copy h4 { color: #172b34; }
@@ -57,7 +50,6 @@
 .product-copy .product-kind { color: #354a53; }
 .product-copy .product-fact { color: #76201e !important; }
 .product-row-hint { color: #354a53; }
-.range-details dd { color: #172b34; font-weight: 600; }
 .product-range :is(button, summary, a):focus-visible {
   outline: 2px solid #8f2927;
   outline-offset: 3px;

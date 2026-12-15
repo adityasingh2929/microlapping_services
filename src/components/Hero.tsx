@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Menu, X, Play, Pause } from "lucide-react";
 import { motionQuery, reducedMotion, toggleMotion, subscribeMotion } from "./motion";
+import NavMenus from "./NavMenus";
 import MachinePresentation from "./MachinePresentation";
 import HeroBackdrop from "./HeroBackdrop";
 
@@ -13,7 +14,6 @@ import HeroBackdrop from "./HeroBackdrop";
  * header itself remains visually unchanged throughout the page journey.
  */
 const NAV_LINKS: { label: string; href: string }[] = [
-  { label: "Products", href: "#machines" },
   { label: "Process", href: "#process" },
   { label: "Applications", href: "#applications" },
   { label: "Company", href: "#company" },
@@ -23,7 +23,6 @@ const NAV_LINKS: { label: string; href: string }[] = [
 
 /** Full section index, exposed from the compact navigation menu on smaller screens. */
 const QUICK_NAV_LINKS: { label: string; href: string }[] = [
-  { label: "Products", href: "#machines" },
   { label: "Precision", href: "#precision" },
   { label: "Complete Solution", href: "#solution" },
   { label: "Applications", href: "#applications" },
@@ -115,6 +114,7 @@ export default function Hero() {
           </button>
 
           <div
+            inert={!isQuickNavOpen}
             id="quick-navigation"
             data-open={isQuickNavOpen}
             className="quick-nav"
@@ -123,6 +123,7 @@ export default function Hero() {
               QUICK NAVIGATION
             </p>
             <div data-lenis-prevent className="max-h-[min(70svh,26rem)] overflow-y-auto overscroll-contain">
+              {isQuickNavOpen && <NavMenus mobile close={() => setIsQuickNavOpen(false)} />}
               {QUICK_NAV_LINKS.map(({ label, href }) => (
                 <a
                   key={href}
@@ -139,6 +140,7 @@ export default function Hero() {
 
         <nav aria-label="Primary" className="hero-nav__primary">
           <ul>
+            <NavMenus />
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a href={link.href} className="nav-link">

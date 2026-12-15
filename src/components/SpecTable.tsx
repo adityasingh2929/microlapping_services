@@ -1,120 +1,109 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "@/lib/gsap";
-import { MLP_MODELS, MLP_SPEC_NOTES, SPEC_LABELS, SPEC_ORDER } from "@/lib/data";
+import { MLP_MODELS, MLP_SPEC_NOTES, SPEC_LABELS, type SpecKey } from "@/lib/data";
 
-/**
- * MLP-18 → MLP-56 specification configurator.
- *
- * Lifted verbatim out of Precision.tsx so the spec data can live wherever the
- * architecture needs it (currently Resources) without the conceptual Precision
- * section being forced to carry it. Markup, spec values, selector behaviour and
- * the row/value reveal motion are unchanged — only the class prefix moved from
- * `prec-` to `spec-`, since these were GSAP selectors with no CSS attached.
- */
+// The shared SPEC_ORDER is an abridged list. Use the complete brochure order here.
+const rows = Object.keys(SPEC_LABELS) as SpecKey[];
+
+function formatValue(value: string) {
+  const unit = value.match(/ (mm|HP)$/)?.[0];
+  return unit ? <>{value.slice(0, -unit.length)}<small>{unit}</small></> : value;
+}
+
+function Reading({ value, previous }: { value: string; previous?: string }) {
+  return (
+    <span className="spec-reading">
+      <span>{formatValue(value)}</span>
+      {previous && previous !== value && (
+        <span aria-hidden="true">{formatValue(previous)}</span>
+      )}
+    </span>
+  );
+}
+
 export default function SpecTable() {
-  const root = useRef<HTMLDivElement>(null);
-  const valueRefs = useRef<(HTMLTableCellElement | null)[]>([]);
-  const [selected, setSelected] = useState(MLP_MODELS[0].id);
-  const model = MLP_MODELS.find((m) => m.id === selected) ?? MLP_MODELS[0];
+  const sheet = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const model = MLP_MODELS[selected];
+  const old = previous === null ? undefined : MLP_MODELS[previous];
 
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        gsap.fromTo(
-          ".spec-table-row",
-          { opacity: 0, y: 14 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.95,
-            stagger: 0.08,
-            ease: "power3.out",
-            scrollTrigger: { trigger: ".spec-table", start: "top 85%" },
-          }
-        );
-      }, root);
-      return () => ctx.revert();
-    });
-    return () => mm.revert();
-  }, []);
+  useLayoutEffect(() => {
+    if (!old || !sheet.current) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finish = () => setPrevious(null);
+    const timeline = gsap.timeline({ onComplete: finish });
+    const palette = getComputedStyle(sheet.current);
+    const accent = palette.getPropertyValue("--color-amber").trim();
+    const ink = palette.getPropertyValue("--color-ink").trim();
+    const outgoing = sheet.current.querySelectorAll<HTMLElement>('.spec-reading > [aria-hidden="true"]');
 
-  const switchModel = (id: string) => {
-    if (id === selected) return;
-    setSelected(id);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    requestAnimationFrame(() => {
-      gsap.fromTo(
-        valueRefs.current.filter(Boolean),
-        { opacity: 0, y: 6 },
-        { opacity: 1, y: 0, duration: 0.85, stagger: 0.08, ease: "power3.out" }
-      );
+    outgoing.forEach((before, index) => {
+      const after = before.previousElementSibling!;
+      const heading = index === 0;
+      const start = heading ? 0 : 0.08 + (index - 1) * 0.05;
+      timeline
+        .to(before, { y: -15, opacity: 0, duration: 0.26, ease: "power2.inOut" }, start)
+        .fromTo(after, { y: 15, opacity: 0 }, {
+          y: 0, opacity: 1, duration: heading ? 0.34 : 0.4, ease: "power2.out",
+        }, start + 0.07);
+
+      if (!heading) {
+        timeline
+          .to(after, { color: accent, duration: 0.12 }, start)
+          .to(after, { color: ink, duration: 0.5 }, start + 0.4);
+      }
     });
-  };
+
+    motion.addEventListener("change", finish);
+    return () => {
+      motion.removeEventListener("change", finish);
+      timeline.revert();
+    };
+  }, [model, old]);
+
+  function select(index: number) {
+    if (index === selected) return;
+    setPrevious(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? null : selected);
+    setSelected(index);
+  }
 
   return (
-    <div ref={root}>
-      {/* MLP size selector */}
-      <div
-        role="group"
-        aria-label="Machine size selector"
-        className="grid w-full max-w-[420px] grid-cols-3 gap-2"
-      >
-        {MLP_MODELS.map((m) => {
-          const isSel = m.id === selected;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              aria-pressed={isSel}
-              onClick={() => switchModel(m.id)}
-              className={`mono-label rounded-full border py-2.5 text-center text-[12px] tracking-[0.08em] transition-colors duration-200 ${
-                isSel
-                  ? "pill-selected border-amber text-amber"
-                  : "border-line text-dim hover:border-dim hover:text-ink"
-              }`}
-            >
-              {m.id}
+    <div>
+      <div className="spec-sheet" ref={sheet}>
+        <span className="resource-label" id="model-label">Select machine model</span>
+        <div
+          role="group"
+          aria-labelledby="model-label"
+          className="spec-selector"
+          style={{ "--selected": selected, "--count": MLP_MODELS.length } as CSSProperties}
+        >
+          {MLP_MODELS.map(({ id }, index) => (
+            <button key={id} type="button" aria-pressed={selected === index} onClick={() => select(index)}>
+              {id}
             </button>
-          );
-        })}
-      </div>
-
-      {/* Specification table */}
-      <table className="spec-table mt-7 w-full max-w-[480px] border-collapse">
-        <caption className="sr-only">
-          Technical specifications for model {model.id}
-        </caption>
-        <tbody>
-          {SPEC_ORDER.map((key, i) => (
-            <tr key={key} className="spec-table-row border-b border-line">
-              <th
-                scope="row"
-                className="mono-label py-3 text-left text-[11px] font-normal tracking-[0.12em] text-dim"
-              >
-                {SPEC_LABELS[key]}
-              </th>
-              <td
-                ref={(el) => {
-                  valueRefs.current[i] = el;
-                }}
-                className="py-3 text-right text-xs text-ink"
-              >
-                {model.specs[key]}
-              </td>
-            </tr>
           ))}
-        </tbody>
-      </table>
+        </div>
 
-      <ul className="mt-4 max-w-[480px] space-y-1">
-        {MLP_SPEC_NOTES.map((note) => (
-          <li key={note} className="text-[12px] leading-relaxed text-dim">
-            {note}
-          </li>
-        ))}
+        <h3 id="spec-model" aria-live="polite" aria-atomic="true">
+          <Reading value={model.id} previous={old?.id} />
+          Technical Specifications
+        </h3>
+        <table aria-labelledby="spec-model">
+          <tbody>
+            {rows.map((key) => (
+              <tr key={key}>
+                <th scope="row">{SPEC_LABELS[key]}</th>
+                <td><Reading value={model.specs[key]} previous={old?.specs[key]} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="spec-notes">
+        {MLP_SPEC_NOTES.map((note) => <li key={note}>{note}</li>)}
       </ul>
     </div>
   );

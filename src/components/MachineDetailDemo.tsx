@@ -1,22 +1,41 @@
 "use client";
 
+import { PRODUCT_TRANSITION } from "./productTransition";
+import FactoryFilm from "./FactoryFilm";
 import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "./motion";
 import { gsap } from "@/lib/gsap";
 import MachineViewer from "./MachineViewer";
 import Image from "next/image";
 import type { Product } from "@/lib/products";
+import { families } from "@/lib/catalogue";
+import { MLP_MODELS, SPEC_LABELS, type SpecKey } from "@/lib/data";
+import { ArrowUpRight } from "lucide-react";
 import { useQuoteList } from "./quote-store";
 import "./machine-detail.css";
 
-type Box = { left: number; top: number; width: number; height: number };
-const PRODUCT_TRANSITION = {
-  open: 2, close: 1.7, reduced: .18,
-  liftScale: 1.09, lift: .35, backgroundScale: .96, blur: 3, recede: .76,
-  pageStart: .2, expansion: 1.1, surfaceFade: .28, radius: 22, pageEase: "power1.inOut",
-  travelStart: .3, travel: 1.4, ease: "power2.inOut",
-  revealStart: 1.05, stagger: .08, textDuration: .42, rowDuration: .23, actionDuration: .24,
+const opticalGuide = {
+  files: [["check-light-optical-flat", "Check light and 100 mm optical flat"]],
+  note: "A polished glass or quartz flat provides the reference. Helium and sodium lamps are examples of monochromatic sources. Straight, parallel, evenly spaced bands indicate a flat surface. Curved or uneven bands suggest deviations. Typical applications include gauge blocks, mechanical seals and micrometer anvils.",
 };
+const guides: Record<string, { files: string[][]; note: string }> = {
+  "check-light": opticalGuide,
+  "optical-flats": opticalGuide,
+  "flatness-gauges": {
+    files: [["gauge-610-mm", "610 mm lap plate flatness checking gauge"]],
+    note: "The workshop photo shows a six-dial setup. The 610 mm gauge in the brochure has four indicators set against a precision-lapped reference. Comparing readings over time helps track changes in plate flatness that can affect the accuracy of finished parts.",
+  },
+  "diamond-paste": {
+    files: [["diamond-paste-1", "Diamond paste 1 · 2–3 to 300 µm"], ["diamond-paste-2", "Diamond paste 2 · 1–100 µm"]],
+    note: "The two brochures list different particle sizes. Please confirm your required micron grade when ordering. Brochure 2 lists 200–400 grit for shaping, 600–1,200 for intermediate polishing, 3,000–8,000 for fine polishing and 14,000–100,000 for a mirror finish.",
+  },
+  "diamond-powder": {
+    files: [["diamond-powder", "Diamond powder · 1–100 µm"]],
+    note: "The brochure gives 20–40 µm as an example for initial stock removal and 0–1 µm for mirror finishing. Confirm availability for grades below the listed 1 µm minimum.",
+  },
+};
+
+type Box = { left: number; top: number; width: number; height: number };
 const historyKey = "amardeepMachineDetail";
 
 // Fit the image itself, not its container: a constant aspect ratio prevents crop changes.
@@ -36,15 +55,22 @@ function frame(box: Box) {
  * React never changes this leaf while borrowed. Cleanup returns it before unmount.
  * No clone, portal-key change, second image, or model-viewer remount is involved.
  */
-export default function MachineDetailDemo({ product, hold, disabled }: {
+export default function MachineDetailDemo({ product, hold, disabled, badge }: {
   product: Product; hold: (active: boolean) => boolean; disabled: boolean;
+  badge?: React.ReactNode;
 }) {
   const source = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLDivElement>(null);
   const [retry, setRetry] = useState(0);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  const live = product.machine?.model ? product.machine : undefined;
-  const titleId = "detail-" + product.id;
+  const live = !badge && product.machine?.model ? product.machine : undefined;
+  const titleId = (badge ? "listing-" : "detail-") + product.id;
+  const listing = product.listing;
+  const guide = guides[product.id];
+  const photo = product.image ?? (guide ? `/brochures/${guide.files[0][0]}.jpg` : (product.machine && "/showcase/" + product.machine.poster));
+  const mlp = product.machine || product.id.startsWith("lap-") ||
+    ["pneumatic", "flat-lapping", "single-sided", "lapping"].includes(product.id);
+  const model = product.id.startsWith("lap-") && MLP_MODELS.find(m => m.id === product.id.replace("lap-", "MLP-"));
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const destination = useRef<HTMLDivElement>(null);
@@ -174,12 +200,16 @@ export default function MachineDetailDemo({ product, hold, disabled }: {
           { opacity: 1, y: 0, ...(masked && { clipPath: "inset(0% 0% 0% 0%)" }), duration: length, ease: "power3.out" }, at);
       };
       const { revealStart, stagger, textDuration, actionDuration } = config;
+      // Fade the scroll container too, so its native scrollbar follows the reveal in both directions.
+      timeline.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: actionDuration, ease: "power1.inOut" }, revealStart);
       reveal(panel.querySelector(".eyebrow")!, revealStart, textDuration);
       reveal(panel.querySelector("h2")!, revealStart + stagger, textDuration, true);
       reveal(panel.querySelector("h2 + p")!, revealStart + 2*stagger, textDuration, true);
       const rows = panel.querySelectorAll("dl div");
+      const guidance = panel.querySelectorAll(".product-guidance");
+      if (guidance.length) reveal(guidance, revealStart + 3*stagger, textDuration);
       if (rows.length) {
-        reveal(panel.querySelectorAll("h3, h3 + p"), revealStart + 3*stagger, textDuration);
+        reveal(panel.querySelectorAll(".product-specs h3, .product-specs h3 + p"), revealStart + 3*stagger, textDuration);
         const first = revealStart + 4*stagger;
         const interval = Math.min(stagger, (duration - config.rowDuration - first) / Math.max(1, rows.length-1));
         rows.forEach((row, i) => {
@@ -189,7 +219,7 @@ export default function MachineDetailDemo({ product, hold, disabled }: {
         });
       }
       reveal(control, duration - actionDuration - stagger, actionDuration);
-      reveal(panel.querySelectorAll(".machine-detail-quote, [role=status]"), duration - actionDuration, actionDuration);
+      reveal(panel.querySelectorAll(".factory-film, .machine-detail-quote, [role=status]"), duration - actionDuration, actionDuration);
     });
     const observer = new ResizeObserver(() => measure());
     [modal, home, destination.current!].forEach(node => observer.observe(node));
@@ -266,20 +296,20 @@ export default function MachineDetailDemo({ product, hold, disabled }: {
       if ((event.target as Element).closest("button,dialog,a,input") || (event.detail && drag.current?.moved)) return;
       open();
     }}>
-    <div className="product-media">
+    <div className="product-media" data-brochure={guide ? true : undefined}>
       <div className="machine-demo-source" ref={source} data-live={!!live}>
         <div ref={picture} className="product-visual">
           {live ? <MachineViewer machine={live} retry={retry} onRetry={() => setRetry(n => n + 1)} compact /> :
-            <Image unoptimized data-product-photo="" src={product.image ?? "/showcase/" + product.machine!.poster}
-              alt={product.name} width={640} height={800} draggable={false} />}
+            photo ? <Image unoptimized data-product-photo="" src={photo}
+              alt={product.name} width={640} height={800} draggable={false} /> : badge}
         </div>
       </div>
     </div>
     <div className="product-copy">
-      <p className="product-kind">{live ? "Interactive 3D" : product.machine ? "Machine preview" : product.kind === "machine" ? "Machine category" : "Process essentials"}</p>
+      <p className="product-kind">{badge && listing ? families[listing.family] : live ? "Interactive 3D" : product.machine ? "Machine preview" : product.kind === "machine" ? "Machine" : "Process essentials"}</p>
       <h4><button className="machine-demo-trigger" ref={trigger} type="button" disabled={disabled}
-        onClick={event => { if (!event.detail || !drag.current?.moved) open(); }} aria-haspopup="dialog">{product.name}</button></h4>
-      <p>{product.description}</p>
+        onClick={event => { if (!event.detail || !drag.current?.moved) open(); }} aria-haspopup="dialog">{product.name}{badge && <ArrowUpRight size={20} aria-hidden />}</button></h4>
+      <p>{badge ? product.description.split(/(?<=\.) /)[0] : product.description}</p>
       {product.machine && <p className="product-fact">{product.machine.key === "original" ? "415 V · 50 Hz · 3 phase" : "3 working stations · Pneumatic controls"}</p>}
       <button type="button" className="product-add" onClick={() => add(product.id)} aria-disabled={added}>{added ? "Added to Quote ✓" : "Add to Quote"}</button>
     </div>
@@ -299,12 +329,40 @@ export default function MachineDetailDemo({ product, hold, disabled }: {
         <div className="machine-detail-content" ref={content}>
           <p className="eyebrow">{product.kind === "machine" ? "MACHINE DETAILS" : "ACCESSORIES & CONSUMABLES"}</p>
           <h2 id={titleId}>{product.name}</h2>
-          <p>{product.description}</p>
-          {product.machine && <div><h3>Specifications</h3><p className="machine-detail-note">{product.machine.note}</p>
+          <p>{listing?.description ?? product.description}</p>
+          {guide && <div className="product-guidance">
+            <h3>Product brochures</h3>
+            <p>{guide.note}</p>
+            {guide.files.map(([file, label]) =>
+              <a className="product-brochure" key={file} href={`/brochures/${file}.pdf`} target="_blank" rel="noopener noreferrer">
+                <Image src={`/brochures/${file}.jpg`} alt={label} width={480} height={320} unoptimized />
+                <span>{label} (PDF)</span><ArrowUpRight size={18} aria-hidden />
+              </a>)}
+          </div>}
+          {product.machine && <div className="product-specs"><h3>Specifications</h3><p className="machine-detail-note">{product.machine.note}</p>
             <dl>{product.machine.specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd><span aria-hidden="true" /></div>)}</dl>
+          </div>}
+          {model && <div className="product-specs"><h3>{model.id} specifications</h3>
+            <dl>{Object.entries(model.specs).map(([key, value]) => <div key={key}><dt>{SPEC_LABELS[key as SpecKey]}</dt><dd>{value}</dd><span aria-hidden="true" /></div>)}</dl>
+          </div>}
+          {mlp && <div className="product-specs">
+            <h3>MLP sizes by plate diameter</h3>
+            <p className="machine-detail-note">These six models offer pneumatic lift. {product.machine && "The MLP 42 shown here is a separate configuration. Confirm its dimensions on the order drawing."}</p>
+            <dl>{MLP_MODELS.map(({ id, specs }) =>
+              <div key={id}><dt>{id}</dt><dd>{specs.lapPlateOd}</dd><span aria-hidden="true" /></div>
+            )}</dl>
+          </div>}
+          {product.id === "tabletop" && <div className="product-guidance">
+            <h3>Bench size option</h3><p>The catalogue includes a 300 mm benchtop lap. Confirm the footprint and working diameter for the illustrated setup.</p>
+          </div>}
+          {listing && <div className="product-guidance">
+            {listing.question && <><h3>{listing.question}</h3><p>{listing.answer}</p></>}
+            <h3>Include in your enquiry</h3><p>{listing.ask}</p>
           </div>}
           <button type="button" className="machine-detail-quote" aria-disabled={added} onClick={() => add(product.id)}>{added ? "Added to Quote ✓" : "Add to Quote"}</button>
           <p className="machine-detail-note" role="status">{added ? "Saved to your quote list. Close this view to continue to the enquiry form." : "Add this product to your existing enquiry list."}</p>
+          <FactoryFilm slot={product.kind} productId={product.id}
+            label={product.kind === "machine" ? "Machines in operation" : "Tooling and consumables in use"} />
         </div>
       </div>
     </dialog>

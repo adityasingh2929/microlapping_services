@@ -1,0 +1,19 @@
+#quote .quote-copy > p.text-sm { max-width:42ch; }
+#quote .quote-copy [aria-label="Contact options"] {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+#quote .contact-cta { padding-inline:5px; font-size:14px; gap:6px; }
+#quote .quote-items { margin:0; }
+#quote .quote-items h3 { font-size:1rem; }
+#quote .quote-item input { background:white; min-height:44px; font-size:16px; }
+#quote .quote-item button { min-height:44px; color:#832b29; }
+#quote .quote-form textarea { resize:vertical; }
+@media (max-width:1023px) {
+  #quote .quote-layout { max-width:720px; }
+}
+@media (max-width:469px) {
+  #quote .quote-copy [aria-label="Contact options"] { grid-template-columns:1fr; }
+  #quote .quote-item > span { flex-basis:100%; }
+}
