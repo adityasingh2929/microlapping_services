@@ -23,15 +23,16 @@ export default function Home() {
   return (
     <main id="main">
       <Hero />
-      <Range photos={photos} />
+      <Range photos={photos}>
+        <Precision />
+        <Applications />
+        <Solution />
+      </Range>
+      <Resources />
       <Services />
-      <Precision />
-      <Solution />
-      <Applications />
       <Process />
       <Company />
       <Reach />
-      <Resources />
       <Quote />
     </main>
   );

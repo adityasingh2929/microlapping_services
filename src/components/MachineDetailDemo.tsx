@@ -3,7 +3,6 @@
 import { PRODUCT_TRANSITION } from "./productTransition";
 import FactoryFilm from "./FactoryFilm";
 import { useEffect, useRef, useState } from "react";
-import { reducedMotion } from "./motion";
 import { gsap } from "@/lib/gsap";
 import MachineViewer from "./MachineViewer";
 import Image from "next/image";
@@ -97,7 +96,6 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
     const html = document.documentElement;
     const savedHtml = html.getAttribute("style"), savedCatalogue = catalogue.getAttribute("style");
     const savedImage = image.getAttribute("style");
-    const reduced = reducedMotion();
     const token = `${product.id}:${Date.now()}`;
     let closing = false, closeRequested = false, disposed = false;
     const restore = (node: HTMLElement, value: string | null) => {
@@ -140,7 +138,7 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
     const surface = modal.querySelector<HTMLElement>(".machine-detail-surface")!;
     const panel = content.current!, control = closeControl.current!;
     const config = PRODUCT_TRANSITION;
-    const duration = reduced ? config.reduced : config.open;
+    const duration = config.open;
     const state = { lift: 0, journey: 0, page: 0, depth: 0 };
     let target: Box;
     let startFrame = 0;
@@ -161,11 +159,9 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
       const arc = Math.min(38, Math.abs(x) * .1) * Math.sin(Math.PI * journey);
       const y = (origin.top + origin.height/2 - target.top - target.height/2)*(1-journey) - arc;
       image.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`;
-      if (!reduced) {
-        catalogue.style.scale = String(mix(1, config.backgroundScale, depth));
-        catalogue.style.opacity = String(1 - depth*.32);
-        catalogue.style.filter = `blur(${depth*config.blur}px)`;
-      }
+      catalogue.style.scale = String(mix(1, config.backgroundScale, depth));
+      catalogue.style.opacity = String(1 - depth*.32);
+      catalogue.style.filter = `blur(${depth*config.blur}px)`;
     }
     let modalWidth = modal.clientWidth, modalHeight = modal.clientHeight;
     function measure(initial = false) {
@@ -187,14 +183,9 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
       panel.inert = false;
     }
     image.inert = panel.inert = true;
-    if (reduced) state.page = state.journey = 1;
     measure(true);
     const context = gsap.context(() => {
       timeline = gsap.timeline({ paused: true, onUpdate: render, onComplete: settled, onReverseComplete: dispose });
-      if (reduced) {
-        timeline.fromTo([surface, panel, control], { opacity: 0 }, { opacity: 1, duration });
-        return;
-      }
       timeline.to(state, { lift: 1, duration: config.lift, ease: "power2.out" }, 0)
         .to(state, { depth: 1, duration: config.recede, ease: "power1.inOut" }, 0)
         .fromTo(surface, { opacity: 0 }, { opacity: 1, duration: config.surfaceFade }, 0)
@@ -273,7 +264,7 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
       cancelAnimationFrame(startFrame);
       image.inert = panel.inert = true;
       if (!timeline.time()) return dispose();
-      timeline.timeScale(reduced ? 1 : duration / config.close).reverse();
+      timeline.timeScale(duration / config.close).reverse();
     }
     function back() { close(); }
     session.current = { close: () => {
@@ -303,7 +294,7 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
       if ((event.target as Element).closest("button,dialog,a,input") || (event.detail && drag.current?.moved)) return;
       open();
     }}>
-    <div className="product-media" data-brochure={guide ? true : undefined}>
+    <div className="product-media">
       <div className="machine-demo-source" ref={source} data-live={!!live}>
         <div ref={picture} className="product-visual">
           {live ? <MachineViewer machine={live} retry={retry} onRetry={() => setRetry(n => n + 1)} compact /> :

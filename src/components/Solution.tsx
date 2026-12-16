@@ -7,25 +7,22 @@ import { SOLUTION_GROUPS, type SolutionGroupId } from "@/lib/data";
 
 const SUPPORTING_VISUALS: Record<SolutionGroupId, { label: string; src: string }[]> = {
   machinery: [
-    { label: "Open-table lapping machine", src: "/images/workshop/blue-lapping-machine.webp" },
-    { label: "Vertical machine assembly", src: "/images/workshop/upright-machine.webp" },
+    { label: "24-inch lapping machine", src: "/images/range/lap-24.webp" },
+    { label: "Central-head machine", src: "/images/range/overhead.webp" },
   ],
   process: [
-    { label: "Grooved lapping plate", src: "/images/workshop/grooved-lapping-plate.webp" },
-    {
-      label: "CONDITIONING RINGS",
-      src: "/images/workshop/conditioning-rings.webp",
-    },
+    { label: "Cross-grooved lapping plate", src: "/images/range/grid.webp" },
+    { label: "Conditioning ring", src: "/images/range/rings.webp" },
   ],
   consumables: [
-    { label: "LAPPING PASTE", src: "/images/solution/lapping-paste.png" },
-    { label: "LAPPING OIL", src: "/images/solution/lapping-oil.png" },
-    { label: "ABRASIVE", src: "/images/solution/abrasive.png" },
+    { label: "Diamond paste", src: "/images/range/diamond-paste.webp" },
+    { label: "Diamond slurry", src: "/images/range/diamond-slurry.webp" },
+    { label: "Diamond powder", src: "/images/range/diamond-powder.webp" },
   ],
   measurement: [
     {
-      label: "MONOCHROMATIC CHECK LIGHT",
-      src: "/images/solution/monochromatic-check-light.png",
+      label: "Monochromatic check light",
+      src: "/images/range/check-light.webp",
     },
   ],
 };
@@ -101,7 +98,7 @@ export default function Solution() {
       >
         <div className="sol-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
-            04 — COMPLETE SOLUTION
+            05 — COMPLETE SOLUTION
           </p>
           <h2
             id="solution-title"
@@ -166,10 +163,10 @@ export default function Solution() {
                         ))}
                       </ul>
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-3 border-t border-line bg-amber/5 p-4 md:border-t-0 md:border-l md:p-6">
+                    <div className="flex items-center justify-center gap-3 border-t border-line bg-white p-4 md:border-t-0 md:border-l md:p-6">
                       {visuals.map((visual) => (
-                        <figure key={visual.src} className={visuals.length === 1 ? "w-full" : "w-[calc(50%-0.5rem)]"}>
-                          <div className={visuals.length === 1 ? "relative h-52 md:h-64" : activeId === "machinery" ? "relative aspect-[3/4]" : "relative h-24 sm:h-32"}>
+                        <figure key={visual.src} className="min-w-0 flex-1">
+                          <div className="relative h-52 md:h-64">
                             <Image
                               loading="eager"
                               src={visual.src}
@@ -192,20 +189,20 @@ export default function Solution() {
           </div>
         </div>
 
-        {/* Into 05 */}
+        {/* Into 06 */}
         <div className="sol-outro mt-12 lg:mt-14">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-[48ch] text-sm leading-relaxed text-dim">
-              These are used in many different industries.
+              Find machines, tooling and supplies by product family.
             </p>
             <a
-              href="#applications"
+              href="#catalogue"
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
             >
               <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
-                05
+                06
               </span>
-              Where these are used
+              Browse the full catalogue
               <ArrowRight size={15} aria-hidden className="cta-arrow" />
             </a>
           </div>

@@ -66,7 +66,7 @@ export default function Credentials() {
   const [active, setActive] = useState<{ origin: HTMLButtonElement; item: CompanyCredential } | null>(null);
   return <section className="co-credentials" aria-labelledby="company-credentials-title">
     <div>
-      <p className="panel-label">Quality &amp; compliance</p>
+      <p className="panel-label">11 — Quality &amp; compliance</p>
       <h3 id="company-credentials-title">Certifications &amp; Credentials</h3>
       <p>Explore our quality management certification, machinery compliance documents and business credentials.</p>
     </div>

@@ -6,16 +6,15 @@ import { ArrowRight } from "lucide-react";
 import { COMPANY_FACTS } from "@/lib/data";
 
 /**
- * 07 — COMPANY / STORY.
+ * 10 — COMPANY / STORY.
  *
- * Answers "who is Amardeep?" and nothing else. 06 already covered how the work
+ * Answers "who is Amardeep?" and nothing else. 09 already covered how the work
  * is done, so the in-house capabilities appear here as labels only — a short
  * confirmation, not a second explanation.
  *
  * Deliberately absent: social links (Footer) and the map (Reach).
  *
- * The address is deliberately absent: 08 owns the physical location, and this
- * section links across to it rather than repeating it.
+ * Section 12 covers the address and directions.
  *
  * The official company About Us page now verifies the founding year and the
  * source meaning carried by the short Mission, Vision and Quality statements.
@@ -54,7 +53,7 @@ export default function Company() {
         <div id="company-intro">
           <div className="co-copy max-w-[640px]">
             <p className="mono-label text-xs tracking-[0.2em] text-amber">
-              07 — COMPANY
+              10 — COMPANY
             </p>
             <h2
               id="company-title"
@@ -114,13 +113,13 @@ export default function Company() {
 
             <div className="mt-9 border-t border-line pt-5">
               <a
-                href="#reach"
+                href="#credentials"
                 className="group inline-flex items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
               >
                 <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
-                  08
+                  11
                 </span>
-                Where machines have gone
+                View certifications
                 <ArrowRight size={15} aria-hidden className="cta-arrow" />
               </a>
             </div>

@@ -3,7 +3,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { gsap } from "@/lib/gsap";
-import { reducedMotion } from "./motion";
 import { PRODUCT_TRANSITION as motion } from "./productTransition";
 import "./detail-panel.css";
 
@@ -21,53 +20,67 @@ export function DetailPanel({ origin, dismiss, children, documentView = false }:
     const { overflow, scrollbarGutter } = root.style;
     const section = origin.closest<HTMLElement>(".story-scene__stage")!;
     const anchor = documentView ? origin.closest("li")! : origin;
-    const source = anchor.querySelector("img");
+    const source = anchor.querySelector<HTMLImageElement>(".credential-mount img");
+    const thumbnail = source?.getBoundingClientRect();
     const target = modal.querySelector<HTMLElement>(".paper");
     const surface = modal.querySelector<HTMLElement>(".detail-surface")!;
     const box = modal.querySelector<HTMLElement>(".detail-box")!;
-    const quiet = reducedMotion();
     if (innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
     root.style.overflow = "hidden";
     modal.showModal();
     const control = modal.querySelector<HTMLButtonElement>(".panel-close")!;
     control.focus({ preventScroll: true });
 
-    // Keep the paper independent from the expanding surface, as in machine detail.
-    const state = { page: 0, journey: 0, lift: 0 };
-    function delta(from: Element, to: Element) {
-      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+    // Animate the loaded thumbnail above the scrollable reader until the paper lands.
+    const preview = source?.cloneNode(false) as HTMLImageElement | undefined;
+    if (preview) {
+      preview.className = "paper-flight";
+      preview.loading = "eager";
+      preview.alt = "";
+      modal.append(preview);
+    }
+    const state = { page: 0 };
+    function delta(a: DOMRect, b: DOMRect) {
       return { x: a.left-b.left+(a.width-b.width)/2, y: a.top-b.top+(a.height-b.height)/2,
         sx: a.width/b.width, sy: a.height/b.height };
     }
-    let page = delta(anchor, box);
-    let paper = source && target ? delta(source, target) : null;
+    function positionPreview(from?: DOMRect) {
+      if (!preview || !target || !from) return;
+      const dest = target.getBoundingClientRect();
+      const bounds = modal.getBoundingClientRect();
+      Object.assign(preview.style, {
+        left: dest.left - bounds.left + "px", top: dest.top - bounds.top + "px",
+        width: dest.width + "px", height: dest.height + "px",
+      });
+      // Use the button if most of the thumbnail is outside the viewport.
+      if (origin.matches(".view-paper") && (from.bottom < from.height/2 || from.top > innerHeight-from.height/2)) {
+        const button = origin.getBoundingClientRect();
+        const width = button.height * dest.width / dest.height;
+        from = new DOMRect(button.left + (button.width-width)/2, button.top, width, button.height);
+      }
+      return delta(from, dest);
+    }
+    let page = delta(anchor.getBoundingClientRect(), box.getBoundingClientRect());
+    let paper = positionPreview(thumbnail);
     function render() {
-      const p = 1-state.page, t = 1-state.journey;
+      const p = 1-state.page;
       surface.style.transform = `translate(${page.x*p}px,${page.y*p}px) scale(${1+(page.sx-1)*p},${1+(page.sy-1)*p})`;
       surface.style.borderRadius = motion.radius*p+"px";
-      if (target && paper) {
-        const scale = (1+(paper.sx-1)*t)*(1+(motion.liftScale-1)*state.lift*t);
-        target.style.transform = `translate(${paper.x*t}px,${paper.y*t}px) scale(${scale})`;
+      if (preview && paper) {
+        preview.style.transform = `translate(${paper.x*p}px,${paper.y*p}px) scale(${1+(paper.sx-1)*p},${1+(paper.sy-1)*p})`;
       }
     }
     const timeline = gsap.timeline({ paused: true, onReverseComplete: dismiss });
     const context = gsap.context(() => {
-      if (quiet) {
-        modal.style.setProperty("--shade", "1");
-        timeline.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: motion.reduced });
-        return;
-      }
-      if (source) gsap.set(source, { visibility: "hidden" });
+      if (source && target) gsap.set([source, target], { visibility: "hidden" });
       const bounds = section.getBoundingClientRect();
       gsap.set(section, { transformOrigin: `50% ${innerHeight/2-bounds.top}px` });
       timeline.eventCallback("onUpdate", render);
       render();
       timeline.to(section, { scale: motion.backgroundScale, duration: motion.recede, ease: "power1.inOut" }, 0)
         .to(modal, { "--shade": 1, duration: motion.recede, ease: "power1.inOut" }, 0)
-        .to(state, { lift: 1, duration: motion.lift, ease: "power2.out" }, 0)
         .fromTo(surface, { opacity: 0 }, { opacity: 1, duration: motion.surfaceFade }, 0)
-        .to(state, { page: 1, duration: motion.expansion, ease: motion.pageEase }, motion.pageStart)
-        .to(state, { journey: 1, duration: motion.travel, ease: motion.ease }, motion.travelStart);
+        .to(state, { page: 1, duration: documentView ? 1.2 : motion.expansion, ease: motion.pageEase }, documentView ? 0 : motion.pageStart);
       const rows = modal.querySelectorAll("[data-detail]");
       timeline.fromTo(rows, { opacity: 0, y: 16 }, { opacity: 1, y: 0, ease: "power3.out",
         duration: motion.textDuration, stagger: Math.min(motion.stagger,
@@ -76,14 +89,20 @@ export function DetailPanel({ origin, dismiss, children, documentView = false }:
     });
     const desk = modal.querySelector<HTMLElement>(".paper-window");
     const settle = () => {
+      if (preview && target) {
+        target.style.visibility = "visible";
+        preview.style.visibility = "hidden";
+      }
       if (desk) desk.style.overflow = "auto";
       box.dataset.ready = "true";
     };
     timeline.eventCallback("onComplete", settle);
+    if (documentView) timeline.timeScale(timeline.duration() / 1.2);
     timeline.play();
     reverse.current = () => {
       if (timeline.reversed()) return;
       if (!timeline.time()) return dismiss();
+      const settled = timeline.progress() === 1;
       box.scrollTop = 0;
       if (desk) {
         desk.style.overflow = "visible";
@@ -91,18 +110,23 @@ export function DetailPanel({ origin, dismiss, children, documentView = false }:
         target?.style.setProperty("--zoom", "1");
       }
       delete box.dataset.ready;
-      timeline.timeScale(quiet ? 1 : motion.open/motion.close).reverse();
+      if (settled && preview && target) {
+        resize();
+        target.style.visibility = "hidden";
+        preview.style.visibility = "visible";
+      }
+      timeline.timeScale(timeline.duration() / (documentView ? .85 : motion.close)).reverse();
     };
     // Refresh endpoints after orientation changes while the panel is settled.
     const resize = () => {
-      if (quiet || timeline.progress() !== 1) return;
+      if (timeline.progress() !== 1) return;
       const transform = section.style.transform;
       section.style.transform = "none";
-      page = delta(anchor, box);
+      page = delta(anchor.getBoundingClientRect(), box.getBoundingClientRect());
       if (source && target) {
         const zoom = target.style.getPropertyValue("--zoom");
         target.style.setProperty("--zoom", "1");
-        paper = delta(source, target);
+        paper = positionPreview(source.getBoundingClientRect());
         target.style.setProperty("--zoom", zoom);
       }
       section.style.transform = transform;
@@ -111,6 +135,7 @@ export function DetailPanel({ origin, dismiss, children, documentView = false }:
     return () => {
       window.removeEventListener("resize", resize);
       timeline.kill();
+      preview?.remove();
       context.revert();
       modal.close();
       root.style.overflow = overflow;

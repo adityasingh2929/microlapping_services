@@ -90,6 +90,7 @@ export default function MachineViewer({ machine, retry, onRetry, onReady, displa
   return <>
     {displayOnly && status !== "ready" && <Image className="hero-machine-fallback" unoptimized src={"/showcase/" + machine.poster} alt="" fill sizes="(max-width: 900px) 100vw, 52vw" />}
     {createElement("model-viewer", {
+      "data-status": displayOnly ? status : undefined,
       ref: element, poster: displayOnly ? undefined : "/showcase/" + machine.poster,
       alt: displayOnly ? machine.name : machine.name + ". Drag or use arrow keys to rotate; scroll or pinch to zoom.",
       ...(displayOnly ? { tabIndex: -1 } : { "camera-controls": "", "touch-action": compact ? "none" : "pan-y", "data-lenis-prevent-wheel": "", ...(compact ? { "data-lenis-prevent-touch": "" } : {}) }),

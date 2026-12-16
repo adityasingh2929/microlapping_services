@@ -3,7 +3,6 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-/* The site's motion toggle can explicitly opt in on a reduced-motion device. */
 @media screen {
   [data-reveal="waiting"]:not(:focus-within) { opacity: 0; }
   [data-reveal="enter"] {
@@ -36,7 +35,7 @@
 #main .prec-row { padding-block: clamp(4px,1dvh,12px); }
 #main .prec-row h3 { font-size: clamp(1rem,1.5vw,1.4rem); }
 #main .prec-row p { margin-top: 1px; }
-#main .prec-visual > div { height: min(39dvh,370px); aspect-ratio:auto; }
+#precision .factory-film[data-film="precision"] { width: min(100%, clamp(260px, 36dvh, 416px)); }
 #main .prec-visual figcaption { padding-block: 6px; min-height:0; }
 #main .prec-outro { padding-top: .5rem; }
 #main .story-scene__stage > .grid { gap: clamp(12px,3vw,52px); align-items:center; }
@@ -44,10 +43,13 @@
 #solution .sol-track h3 { font-size: 1.4rem; }
 #solution .sol-track li { padding-block: .25rem; }
 #solution figure > div { max-height: 28dvh; }
-#solution [data-category="consumables"] figure > div { height: 11dvh; }
+#solution [data-category="consumables"] figure > div { height: 20dvh; }
 #solution [role=group] button { min-height: clamp(44px,6dvh,64px); }
 @media(min-width:700px) {
   #precision .story-scene__stage > .grid { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:699px) {
+  #precision .factory-film[data-film="precision"] { width: min(100%, 42dvh, 390px); }
 }
 
 /* Leave vertical scrolling and scroll anchoring to the browser. */
@@ -74,7 +76,7 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
 #main .application-plate { max-height:48dvh; object-fit:contain; border:0; }
 #main .app-row { padding-block:clamp(5px,1dvh,14px); gap:3px; }
 #main .app-row h3 { font-size:clamp(1rem,1.45vw,1.45rem); }
-#main #process figure > div { height:min(44dvh,430px); aspect-ratio:auto; }
+#main #process figure > div:not(.film-screen) { height:min(44dvh,430px); aspect-ratio:auto; }
 #process figcaption { min-height:0; padding-block:8px; }
 #process summary { min-height:44px; padding-block:6px; }
 #process details p { padding-bottom:10px; }
@@ -86,7 +88,6 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
 #exports [data-scene-plane] svg { max-height:48dvh; }
 #exports li.flex { padding-block:5px; }
 #exports [role=tabpanel] { gap:20px; }
-#exhibitions .reach-shows { padding-top:0; margin-top:0; border:0; }
 #main :is(.story-scene:not(:where(#resources)), .product-range > div):focus-visible { outline:2px solid var(--color-amber); outline-offset:-3px; }
 @media(min-width:768px) {
   #main :is(.application-catalog,#process .story-scene__stage > .grid,#exports [role=tabpanel]) { grid-template-columns: 1fr 1.15fr; }
@@ -110,13 +111,10 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
   #main :is(.story-scene:not(:where(#resources)), .product-range > div) :is(.mt-9,.mt-12,.mt-14,.mt-16) { margin-top:10px; }
   #main :is(.story-scene:not(:where(#resources)), .product-range > div) [class*="-outro"] > div { gap:6px; }
   #main .prec-row { padding-block:4px; }
-  #main .prec-visual > div, #main #process figure > div { height:clamp(130px,19dvh,240px); }
+  #main #process figure > div:not(.film-screen) { height:clamp(130px,19dvh,240px); }
   #solution .sol-track > div > div { padding:8px 12px; gap:6px; }
   #solution .sol-track li { padding-block:2px; }
   #solution .sol-track figure > div { height:15dvh; }
-  #solution .sol-track figure { width:calc(33.33% - 5px); }
-  #solution .sol-track figure:first-child:nth-last-child(2), #solution .sol-track figure:nth-child(2):last-child { width:46%; }
-  #solution .sol-track figure:only-child { width:100%; }
   #solution .sol-track figcaption { font-size:10px; letter-spacing:.04em; line-height:1.25; }
   #main .application-plate { max-height:17dvh; }
   #main .app-row { padding-block:4px; }
@@ -133,7 +131,6 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
   #main .product-media { height:clamp(192px,calc(100dvh - 574px),385px); }
   #main .product-row-heading { gap:4px; }
   #main .product-controls { gap:0; }
-  #main #exhibitions ul { gap:14px; }
   #main .exh-slide { height:clamp(120px,17dvh,195px); aspect-ratio:auto; }
   #main .exh-slide img { object-fit:contain; }
   #main .exh-track, #main .exh-track + div { margin-top:4px; }
@@ -195,22 +192,4 @@ html:has(#main) { scroll-padding-top: var(--site-header); scroll-behavior: auto;
   #machines .range-heading .eyebrow { grid-column:1/-1; }
   #main #machines .product-media { height:clamp(190px,calc(100dvh - 515px),240px); }
   #machines .machine-demo-source:not([data-live=true]) { inset:12px; }
-}
-.hero-nav .motion-toggle {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-width:38px;
-  min-height:40px;
-  gap:6px;
-  margin-right:8px;
-  color:var(--color-ink);
-  font-size:13px;
-  font-weight:600;
-  white-space:nowrap;
-  cursor:pointer;
-}
-.hero-nav .motion-toggle:hover { color:var(--color-amber); }
-@media(max-width:539px),(min-width:1280px) and (max-width:1599px) {
-  .motion-toggle span { display:none; }
 }

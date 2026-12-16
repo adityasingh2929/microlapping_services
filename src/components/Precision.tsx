@@ -2,7 +2,6 @@
 
 import FactoryFilm from "./FactoryFilm";
 import { useRef } from "react";
-import CrossfadeGallery from "./CrossfadeGallery";
 import { ArrowRight } from "lucide-react";
 import { PRECISION_OUTCOMES, type PrecisionOutcomeId } from "@/lib/data";
 
@@ -17,7 +16,7 @@ import { PRECISION_OUTCOMES, type PrecisionOutcomeId } from "@/lib/data";
  * visitors — a simplification of each approved `description`, quoted above it,
  * not a new claim. The technical `points` in the data are deliberately not
  * rendered here: they explain *how* the machine gets there, which belongs to
- * 06 Engineering & Quality rather than to this section.
+ * 09 Engineering & Quality rather than to this section.
  */
 const DISPLAY: Record<PrecisionOutcomeId, { label: string; plain: string }> = {
   // "A face lapped flat across its whole area, not just at its high points."
@@ -43,17 +42,6 @@ const DISPLAY: Record<PrecisionOutcomeId, { label: string; plain: string }> = {
     plain: "The same result on the first part and the last.",
   },
 };
-
-
-const PRECISION_IMAGES = [
-  { src: "/images/precision/IMG_1916.webp", alt: "Circular metal plate with a square grid of grooves on white protective foam", caption: "Grid-grooved plate", position: "50% 45%", fit: "cover" as const },
-  { src: "/images/precision/IMG_1919.webp", alt: "Grooved circular metal plate viewed at an angle on the workshop floor", caption: "Grooved plate in the workshop", position: "50% 62%", fit: "cover" as const },
-  { src: "/images/precision/IMG_1924.webp", alt: "Smooth circular metal disc resting on white protective foam", caption: "Smooth metal disc", position: "50% 50%", fit: "contain" as const },
-  { src: "/images/precision/IMG_3870.webp", alt: "Lapping machine with conditioning rings, a metal component and fluid delivery nozzles", caption: "Lapping machine and component", position: "50% 45%", fit: "cover" as const },
-  { src: "/images/precision/p1.webp", alt: "Copper-coloured annular plate with radial grooves and visible surface marks", caption: "Radially grooved annular plate", position: "50% 48%", fit: "cover" as const },
-  { src: "/images/precision/p2.webp", alt: "Close view of a circular metal plate with square grid grooves on protective foam", caption: "Grid-grooved plate detail", position: "50% 45%", fit: "cover" as const },
-];
-
 
 export default function Precision() {
   const root = useRef<HTMLElement>(null);
@@ -120,25 +108,23 @@ export default function Precision() {
             })}
           </ol>
 
-          <FactoryFilm slot="precision" label="Surface finishing" className="prec-visual">
-            <CrossfadeGallery images={PRECISION_IMAGES} className="prec-visual" caption="FIG. 03 — PLATES, SURFACES & LAPPING EQUIPMENT" />
-          </FactoryFilm>
+          <FactoryFilm slot="precision" label="Surface finishing" className="prec-visual" />
         </div>
 
         {/* Into 04 */}
         <div className="prec-outro mt-14 border-t border-line pt-7 lg:mt-16">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-[48ch] text-sm leading-relaxed text-dim">
-              Getting these results takes more than the machine on its own.
+              Different industries need different combinations of these results.
             </p>
             <a
-              href="#solution"
+              href="#applications"
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
             >
               <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
                 04
               </span>
-              What supports the process
+              Explore applications
               <ArrowRight size={15} aria-hidden className="cta-arrow" />
             </a>
           </div>

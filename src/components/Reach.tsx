@@ -1,70 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
-import { ArrowUpRight, Play } from "lucide-react";
-import ExhibitionCarousel from "@/components/ExhibitionCarousel";
+import FactoryFilm from "./FactoryFilm";
+import { ArrowUpRight } from "lucide-react";
+import ExhibitionFilm from "@/components/ExhibitionFilm";
 import { MoreLocations } from "./DetailPanel";
 import WorldMap, { type MapMarker } from "@/components/WorldMap";
 import IndiaMap, { INDIA_MAP_MARKERS } from "@/components/IndiaMap";
 import {
   CONTACTS,
-  COMPANY_FACTS,
-  VIDEO,
-  EXHIBITIONS,
   HOME_COUNTRY,
   REACH_COUNTRIES,
 } from "@/lib/data";
 
-function WorksFilm() {
-  const [playing, setPlaying] = useState(false);
-  return <div className="works-film">
-    <div className="relative aspect-video w-full overflow-hidden border border-line bg-bg">
-      {playing ? (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${VIDEO.youtubeId}?autoplay=1&rel=0`}
-          title={`${COMPANY_FACTS.name} — machines in operation`}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="absolute inset-0 h-full w-full"
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={() => setPlaying(true)}
-          aria-label={`Play video: ${COMPANY_FACTS.name} machines in operation`}
-          className="group absolute inset-0 h-full w-full cursor-pointer"
-        >
-          <Image
-            src="/images/workshop/machine-worktable.webp"
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 52vw, 100vw"
-            className="object-cover object-[50%_58%] opacity-90 transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none"
-          />
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"
-          />
-          <span className="absolute bottom-5 left-5 flex items-center gap-3 text-white">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-black/30 transition-colors duration-300 group-hover:bg-white group-hover:text-black motion-reduce:transition-none">
-              <Play size={15} aria-hidden fill="currentColor" />
-            </span>
-            <span className="mono-label text-[11px] tracking-[0.15em]">
-              Watch the machines running
-            </span>
-          </span>
-        </button>
-      )}
-    </div>
-    <p className="mt-3 text-xs leading-relaxed text-dim">
-      Machines in operation at our Ahmedabad works.
-    </p>
-  </div>;
-}
-
 /**
- * 08 — WHERE WE ARE.
+ * 12 — WHERE WE ARE.
  *
  * Two plain answers: where the company is, and where its machines have gone.
  *
@@ -152,7 +102,7 @@ export default function Reach() {
       >
         <div className="reach-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
-            08 — WHERE WE ARE
+            12 — WHERE WE ARE
           </p>
           <h2
             id="reach-title"
@@ -192,13 +142,14 @@ export default function Reach() {
               <ArrowUpRight size={15} aria-hidden className="cta-arrow" />
             </a>
           </div>
-          <WorksFilm />
+          <FactoryFilm slot="works" label="Machines in operation at our Ahmedabad works" />
         </div>
       </div>
     </section>
     <section id="exports" className="story-scene">
       <div className="story-scene__stage mx-auto max-w-[1440px] px-5 md:px-16">
         <div className="reach-world mt-16 lg:mt-20">
+          <p className="mono-label mb-2 text-xs tracking-[0.2em] text-amber">13 — GLOBAL REACH</p>
           <h3 className="max-w-[640px] text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
             SHOWING EXPORTS.
           </h3>
@@ -363,29 +314,7 @@ export default function Reach() {
         </div>
       </div>
     </section>
-    <section id="exhibitions" className="story-scene">
-      <div className="story-scene__stage mx-auto max-w-[1440px] px-5 md:px-16">
-          {/* Part C — evidence, not decoration. One restrained strip of stand
-              photographs, kept small and secondary to the location and the
-              map above it. Each year is the year on the supplied file; no
-              event, venue or outcome is claimed. */}
-          <div className="reach-shows mt-14 border-t border-line pt-6">
-            <p className="mono-label text-[11px] tracking-[0.15em] text-dim">
-              Seen at industry exhibitions
-            </p>
-            <ul className="mt-5 grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-6">
-              {EXHIBITIONS.map((exhibition) => (
-                <li key={exhibition.year}>
-                  <ExhibitionCarousel
-                    year={exhibition.year}
-                    photos={exhibition.photos}
-                  />
-                </li>
-              ))}
-            </ul>
-          </div>
-      </div>
-    </section>
+    <ExhibitionFilm />
     </>
   );
 }

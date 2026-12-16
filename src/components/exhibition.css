@@ -1,0 +1,51 @@
+.exhibition-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px clamp(32px, 6vw, 96px);
+  max-width: 1200px;
+  margin: auto;
+  padding-block: clamp(24px, 4vw, 56px);
+  border-block: 1px solid var(--color-line);
+}
+.exhibition-copy { align-self: end; }
+.exhibition-copy > .mono-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-amber);
+}
+.exhibition-copy > .mono-label::before {
+  content: "";
+  width: 32px;
+  height: 3px;
+  background: currentColor;
+}
+.exhibition-copy h2 { font-weight: 600; letter-spacing: -.045em; line-height: 1.1; }
+.exhibition-copy p:last-child { margin-top: 16px; line-height: 1.55; color: var(--color-dim); }
+.exhibition-film {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 362;
+  background: #172b34;
+  box-shadow: 0 12px 32px #172b3424;
+}
+.exhibition-chapters { border-top: 1px solid var(--color-line); }
+.exhibition-chapters button {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--color-line);
+  font-weight: 550;
+  cursor: pointer;
+}
+.exhibition-chapters button:is(:hover, [aria-current]) { color: var(--color-amber); }
+.exhibition-chapters [aria-current] svg { fill: currentColor; }
+@media (max-width: 900px) {
+  .exhibition-layout { grid-template-columns: 1fr; gap: 18px; max-width: 640px; }
+  .exhibition-film { grid-area: auto; }
+}

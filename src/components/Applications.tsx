@@ -7,9 +7,9 @@ import {
 } from "@/lib/data";
 
 /**
- * 05 — APPLICATIONS.
+ * 04 — APPLICATIONS.
  *
- * Answers the only question 04 leaves open: "can this be used for my kind of
+ * Answers the question: "can this be used for my kind of
  * work?" One idea only — the published application sectors.
  *
  * Everything visible is iterated from APPLICATION_GROUPS. Earlier editorial
@@ -40,7 +40,7 @@ export default function Applications() {
       >
         <div className="app-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
-            05 — APPLICATIONS
+            04 — APPLICATIONS
           </p>
           <h2
             id="applications-title"
@@ -82,23 +82,23 @@ export default function Applications() {
         </ol>
         </div>
 
-        {/* Into 06 */}
+        {/* Into 05 */}
         <div className="app-outro mt-12 lg:mt-14">
           <p className="max-w-[52ch] text-xs leading-relaxed text-dim">
             {APPLICATIONS_CATCH_ALL}
           </p>
           <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-[48ch] text-sm leading-relaxed text-dim">
-              All of it is made and checked in our own works.
+              Each application calls for the right tooling, abrasives and inspection equipment.
             </p>
             <a
-              href="#process"
+              href="#solution"
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
             >
               <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
-                06
+                05
               </span>
-              How it is made
+              Explore the complete solution
               <ArrowRight size={15} aria-hidden className="cta-arrow" />
             </a>
           </div>

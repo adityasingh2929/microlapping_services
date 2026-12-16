@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Menu, X, Play, Pause } from "lucide-react";
-import { motionQuery, reducedMotion, toggleMotion, subscribeMotion } from "./motion";
+import { Menu, X } from "lucide-react";
 import NavMenus from "./NavMenus";
 import MachinePresentation from "./MachinePresentation";
 import HeroBackdrop from "./HeroBackdrop";
@@ -14,31 +13,30 @@ import HeroBackdrop from "./HeroBackdrop";
  * header itself remains visually unchanged throughout the page journey.
  */
 const NAV_LINKS: { label: string; href: string }[] = [
-  { label: "Process", href: "#process" },
   { label: "Applications", href: "#applications" },
+  { label: "Resources", href: "#resources" },
+  { label: "Process", href: "#process" },
   { label: "Company", href: "#company" },
   { label: "Exhibitions", href: "#exhibitions" },
-  { label: "Resources", href: "#resources" },
 ];
 
 /** Full section index, exposed from the compact navigation menu on smaller screens. */
 const QUICK_NAV_LINKS: { label: string; href: string }[] = [
   { label: "Precision", href: "#precision" },
-  { label: "Complete Solution", href: "#solution" },
   { label: "Applications", href: "#applications" },
+  { label: "Complete Solution", href: "#solution" },
+  { label: "Machine Specifications", href: "#resources" },
   { label: "Engineering & Quality", href: "#process" },
   { label: "Company", href: "#company" },
-  { label: "Global Reach", href: "#reach" },
+  { label: "Certifications", href: "#credentials" },
+  { label: "Ahmedabad Works", href: "#reach" },
+  { label: "Global Reach", href: "#exports" },
   { label: "Exhibitions", href: "#exhibitions" },
-  { label: "Resources", href: "#resources" },
   { label: "Request a Quote", href: "#quote" },
   { label: "Contact", href: "#contact" },
 ];
 
 export default function Hero() {
-  const showMotion = useSyncExternalStore(subscribeMotion, () => matchMedia(motionQuery).matches, () => false);
-  const reduced = useSyncExternalStore(subscribeMotion, reducedMotion, () => true);
-  const motionLabel = reduced ? "Enable animations" : "Reduce motion";
   const brandNav = useRef<HTMLElement>(null);
   const quickNavToggle = useRef<HTMLButtonElement>(null);
   const [isQuickNavOpen, setIsQuickNavOpen] = useState(false);
@@ -152,13 +150,6 @@ export default function Hero() {
         </nav>
 
         <div className="hero-nav__right">
-          {showMotion && (
-            <button type="button" className="motion-toggle" aria-label={motionLabel} title={motionLabel}
-              onClick={toggleMotion}>
-              {reduced ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
-              <span>{motionLabel}</span>
-            </button>
-          )}
           <div aria-label="Micro" className="micro-brand">
             <Image
               src="/logos/amardeep-enterprise-Micro-removebg-preview.png"

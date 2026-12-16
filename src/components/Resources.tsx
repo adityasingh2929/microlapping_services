@@ -8,6 +8,7 @@ export default function Resources() {
   return (
     <section id="resources" data-scene aria-labelledby="resources-title" className="story-scene border-t border-line">
       <div data-scene-stage className="story-scene__stage">
+        <p className="mono-label mb-2 text-xs tracking-[0.2em] text-amber">07 — TECHNICAL RESOURCES</p>
         <h2 id="resources-title">Machine Specifications</h2>
         <p className="spec-intro">Select a machine model to explore its technical specifications.</p>
 

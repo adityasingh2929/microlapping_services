@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { FEATURED_PRODUCTS as PRODUCTS, type Product } from "@/lib/products";
 import Catalogue from "./Catalogue";
 import MachineDetailDemo from "./MachineDetailDemo";
@@ -119,21 +119,27 @@ export function ProductRow({ title, products, stagger = 0 }: { title: string; pr
     <p className="product-row-hint">{canMove ? "Use the arrows or swipe below the previews to explore." : "All products in this category are shown. Sliding requires at least one additional product beyond the visible columns."} {title === "Machines" && "Drag inside a 3D preview to rotate; pinch or scroll to zoom."}</p>
   </div>;
 }
-export default function Range({ photos }: { photos: Record<string, string> }) {
+export default function Range({ photos, children }: { photos: Record<string, string>; children: ReactNode }) {
   const { items } = useQuoteList();
   const dialog = useRef<HTMLDialogElement>(null);
-  return <section className="machine-showcase product-range" aria-labelledby="range-title">
-    <div id="machines">
-      <div className="range-heading"><div><p className="eyebrow">02 / EXPLORE THE RANGE</p><h2 id="range-title">Our Product Range</h2><p>Explore the machines and essentials behind a precision finish.</p></div>
-        <div className="range-actions"><a href="#catalogue">Browse full catalogue ↓</a>
-        <button type="button" className="quote-list-control" onClick={() => dialog.current?.showModal()}>Quote list ({items.length})</button></div></div>
-      <ProductRow title="Machines" products={PRODUCTS.filter(p => p.kind === "machine")} />
+  // The featured rows and the full catalogue share one quote dialog.
+  return <>
+    <section className="machine-showcase product-range" aria-labelledby="range-title">
+      <div id="machines">
+        <div className="range-heading"><div><p className="eyebrow">02 / EXPLORE THE RANGE</p><h2 id="range-title">Our Product Range</h2><p>Explore the machines and essentials behind a precision finish.</p></div>
+          <div className="range-actions"><a href="#catalogue">Browse full catalogue ↓</a>
+          <button type="button" className="quote-list-control" onClick={() => dialog.current?.showModal()}>Quote list ({items.length})</button></div></div>
+        <ProductRow title="Machines" products={PRODUCTS.filter(p => p.kind === "machine")} />
+      </div>
+      <div id="accessories">
+        <ProductRow title="Accessories & Consumables" products={PRODUCTS.filter(p => p.kind === "accessory")} stagger={700} />
+      </div>
+    </section>
+    {children}
+    <div className="machine-showcase product-range">
+      <Catalogue photos={photos} viewQuote={() => dialog.current?.showModal()} />
+      <dialog ref={dialog} className="quote-dialog" aria-labelledby="quote-dialog-title" data-lenis-prevent><h2 id="quote-dialog-title">Your quote list</h2><button type="button" className="quote-close" onClick={() => dialog.current?.close()}>Close</button><QuoteItems /><p>Selections are saved on this browser. Adding a product does not send an enquiry.</p><a href="#quote" onClick={() => dialog.current?.close()}>Continue to enquiry form</a></dialog>
+      <span className="sr-only" role="status">{items.length} products in your quote list.</span>
     </div>
-    <div id="accessories">
-      <ProductRow title="Accessories & Consumables" products={PRODUCTS.filter(p => p.kind === "accessory")} stagger={700} />
-    </div>
-    <Catalogue photos={photos} viewQuote={() => dialog.current?.showModal()} />
-    <dialog ref={dialog} className="quote-dialog" aria-labelledby="quote-dialog-title" data-lenis-prevent><h2 id="quote-dialog-title">Your quote list</h2><button type="button" className="quote-close" onClick={() => dialog.current?.close()}>Close</button><QuoteItems /><p>Selections are saved on this browser. Adding a product does not send an enquiry.</p><a href="#quote" onClick={() => dialog.current?.close()}>Continue to enquiry form</a></dialog>
-    <span className="sr-only" role="status">{items.length} products in your quote list.</span>
-  </section>;
+  </>;
 }

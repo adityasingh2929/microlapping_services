@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from "react";
-import { reducedMotion, subscribeMotion } from "./motion";
 import { gsap } from "@/lib/gsap";
 
 type Point = { code: string; x: number; y: number };
@@ -59,24 +58,17 @@ export default function ExportRoutes({ points, originCode }: {
       });
 
       let playing = false;
-      function syncMotion() {
-        if (reducedMotion()) timeline.progress(1).pause();
-        else if (playing) timeline.restart();
-        else timeline.pause(0);
-      }
-      syncMotion();
-      const unsubscribe = subscribeMotion(syncMotion);
       const observer = new IntersectionObserver(([entry]) => {
         if (!playing && entry.isIntersecting && entry.intersectionRatio >= 0.25) {
           playing = true;
-          syncMotion();
+          timeline.restart();
         } else if (playing && !entry.isIntersecting) {
           playing = false;
-          syncMotion();
+          timeline.pause(0);
         }
       }, { threshold: [0, 0.25] });
       observer.observe(svg);
-      return () => { observer.disconnect(); unsubscribe(); };
+      return () => { observer.disconnect(); };
     });
     return () => context.revert();
   }, [origin, points]);

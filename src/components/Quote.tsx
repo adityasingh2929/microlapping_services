@@ -27,7 +27,7 @@ const FIELDS = [
  *
  * The PROOF_STATS rail that used to close this section is gone. The official
  * About Us page now supports 2002, but the old "20+ Export Countries" figure
- * remains unsupported. Trust is carried by sections 06-09 instead; no new
+ * remains unsupported. Trust is carried by sections 09-14 instead; no new
  * statistics replaced the removed rail.
  */
 const fieldDomId = (id: string) => `quote-${id}`;
@@ -194,7 +194,7 @@ export default function Quote() {
           {/* Copy */}
           <div className="quote-copy min-w-0 lg:pt-7">
             <p className="mono-label text-xs tracking-[0.2em] text-amber">
-              10 — REQUEST A QUOTE
+              15 — REQUEST A QUOTE
             </p>
             <h2
               id="quote-title"

@@ -1,5 +1,3 @@
-import { reducedMotion, subscribeMotion } from "./motion";
-
 // Animate the stationary containers, leaving carousel tracks and dialogs alone.
 const targets = `
   .range-heading > *, .product-row-heading, .product-window, .product-row-hint,
@@ -11,31 +9,13 @@ const targets = `
   details[name="engineering-capabilities"], .prec-outro, .app-outro, .sol-outro, .proc-outro,
   .co-video, .co-aside > *, .co-credentials > div, .co-credentials > ul > li,
   .reach-place > *, .reach-world > :is(h3, p, [role="tablist"]),
-  .reach-world > [role="tabpanel"] > div, .reach-shows > p, .reach-shows > ul > li,
+  .reach-world > [role="tabpanel"] > div, .exhibition-copy, .exhibition-film,
   #resources-title, .spec-intro, .resource-columns > *, .quote-form,
   .footer-columns > *, .footer-base
 `;
 
 export function observeScrollReveals() {
   if (!("IntersectionObserver" in window)) return;
-  let stop: (() => void) | undefined;
-  function syncMotion() {
-    if (reducedMotion()) {
-      stop?.();
-      stop = undefined;
-    } else {
-      stop ??= startReveals();
-    }
-  }
-  syncMotion();
-  const unsubscribe = subscribeMotion(syncMotion);
-  return () => {
-    unsubscribe();
-    stop?.();
-  };
-}
-
-function startReveals() {
   const observer = new IntersectionObserver((entries) => {
     let index = 0;
     for (const entry of entries) {

@@ -7,7 +7,7 @@ import "./services.css";
 export default function Services() {
   return <section id="services" aria-labelledby="services-title">
     <div className="services-heading">
-      <p>AHMEDABAD &nbsp; / &nbsp; ENGINEERING SERVICES</p>
+      <p>08 / ENGINEERING SERVICES</p>
       <h2 id="services-title">Services</h2>
     </div>
     <div className="service-grid">

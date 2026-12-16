@@ -1,16 +1,6 @@
 import FactoryFilm from "./FactoryFilm";
-import CrossfadeGallery from "./CrossfadeGallery";
 import { ArrowRight, Plus } from "lucide-react";
 import { PROCESS_STEPS } from "@/lib/data";
-
-const PROCESS_IMAGES = [
-  { src: "/images/workshop/engineering/j.jpeg", alt: "Grey lapping machine with three conditioning rings, coolant nozzles and illuminated front controls", fit: "contain" as const, position: "50% 50%" },
-  { src: "/images/workshop/engineering/p.jpeg", alt: "Pneumatic lapping machine with blue air lines beneath the yellow workshop crane", fit: "contain" as const, position: "50% 50%" },
-  { src: "/images/workshop/engineering/t.jpeg", alt: "Grey and blue lapping machines and control consoles beside the workshop stairs", fit: "contain" as const, position: "50% 50%" },
-  { src: "/images/workshop/engineering/x.jpeg", alt: "Elevated view of conditioning rings and a control console with a pneumatic lapping machine behind", fit: "contain" as const, position: "50% 50%" },
-  { src: "/images/workshop/engineering/y.jpeg", alt: "Lapping machine with upright controls and boxed inspection tools beside the stairs", fit: "contain" as const, position: "50% 50%" },
-  { src: "/images/workshop/engineering/z.jpeg", alt: "Lapping machine with three conditioning rings beneath the overhead crane hook", fit: "contain" as const, position: "50% 50%" },
-];
 
 export default function Process() {
   return (
@@ -28,7 +18,7 @@ export default function Process() {
       >
         <div className="proc-copy max-w-[640px]">
           <p className="mono-label text-xs tracking-[0.2em] text-amber">
-            06 — ENGINEERING &amp; QUALITY
+            09 — ENGINEERING &amp; QUALITY
           </p>
           <h2
             id="process-title"
@@ -42,9 +32,7 @@ export default function Process() {
         </div>
 
         <div className="mt-9 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
-          <FactoryFilm slot="process" label="Inside the Ahmedabad works">
-            <CrossfadeGallery images={PROCESS_IMAGES} neutral caption="Inside the Ahmedabad works" />
-          </FactoryFilm>
+          <FactoryFilm slot="process" label="Inside the Ahmedabad works" />
           <div className="border-t border-line">
             {PROCESS_STEPS.map((step, index) => (
               <details key={step.id} name="engineering-capabilities" open={index === 0} className="group border-b border-line">
@@ -59,7 +47,7 @@ export default function Process() {
           </div>
         </div>
 
-        {/* Into 07 */}
+        {/* Into 10 */}
         <div className="proc-outro mt-12 lg:mt-16">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-end">
             <a
@@ -67,7 +55,7 @@ export default function Process() {
               className="group inline-flex shrink-0 items-center gap-2.5 text-sm text-ink transition-colors hover:text-amber"
             >
               <span className="mono-label text-[11px] tracking-[0.15em] text-dim">
-                07
+                10
               </span>
               Who we are
               <ArrowRight size={15} aria-hidden className="cta-arrow" />

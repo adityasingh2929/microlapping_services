@@ -7,7 +7,7 @@ import { COMPANY_FACTS, CONTACTS, SOCIAL_LINKS } from "@/lib/data";
 import { trackContact } from "@/lib/analytics";
 import "./footer.css";
 
-const links = ["Catalogue", "Services", "Applications", "Company", "Resources", "Quote"];
+const links = ["Applications", "Catalogue", "Resources", "Services", "Company", "Quote"];
 
 export default function Footer() {
   const directions = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(CONTACTS.address.oneLine);

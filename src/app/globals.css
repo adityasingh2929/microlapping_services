@@ -1057,6 +1057,8 @@ html { --site-header: 76px; --factory-photo-opacity: .09; scroll-padding-top: va
 .hero-machines { grid-column: 2; position: relative; height: clamp(560px, calc(100svh - 100px), 860px); min-width: 0; overflow: clip; pointer-events: none; }
 .hero-machine { position: absolute; inset: 0; transform: translateX(110%); pointer-events: none; }
 .hero-machine[data-active="true"] { transform: translateX(0); }
+/* Let the second viewer render its first frame before the first swap. */
+.hero-machine[data-motion="idle"][data-active="false"] { transform: none; opacity: 0; }
 .hero-machine[data-motion="enter"] { animation: hero-machine-enter 1.4s cubic-bezier(.65, 0, .35, 1) both; }
 .hero-machine[data-motion="exit"] { animation: hero-machine-exit 1.4s cubic-bezier(.65, 0, .35, 1) both; }
 /* This explicitly requested carousel keeps its slide motion in reduced-motion mode. */

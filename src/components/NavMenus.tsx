@@ -75,7 +75,7 @@ export default function NavMenus({ mobile = false, close }: { mobile?: boolean; 
             {families.map((name, i) => <a key={name} href="#catalogue"
               onClick={() => window.dispatchEvent(new CustomEvent("amardeep:family", { detail: i }))}>{name}</a>)}
           </div>
-          <div className="nav-shortcuts"><a href="#machines">Featured machines</a><a href="#accessories">Accessories</a><a href="#precision">Compare models</a></div>
+          <div className="nav-shortcuts"><a href="#machines">Featured machines</a><a href="#accessories">Accessories</a><a href="#resources">Machine specifications</a></div>
         </> : services.map(service => <a key={service.id} href={"#" + service.id}>
           {service.name}<small>{service.summary}</small>
         </a>)}

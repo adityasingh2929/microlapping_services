@@ -1,29 +1,76 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { RANGE_MACHINES } from "@/lib/showcase";
 import { COMPANY_FACTS } from "@/lib/data";
 import MachineViewer from "./MachineViewer";
 
+const SWAP_MS = 1400;
+const TURN_MS = 6600;
+const ARC = -50 * Math.PI / 180;
+
+type Turntable = HTMLElement & {
+  readonly turntableRotation: number;
+  resetTurntableRotation(radians: number): void;
+};
+
 export default function MachinePresentation() {
+  const stage = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
   const active = slide % RANGE_MACHINES.length;
 
   useEffect(() => {
-    let timer: number | undefined;
-    function schedule() {
-      window.clearInterval(timer);
-      if (document.hidden) return;
-      timer = window.setInterval(() => setSlide(index => index + 1), 8000);
+    const container = stage.current!;
+    const viewer = container.querySelector<Turntable>('[data-active="true"] model-viewer')!;
+    const arc = matchMedia("(prefers-reduced-motion: reduce)").matches ? ARC / 2 : ARC;
+    let frame = 0;
+    let visible = false;
+    let previous = 0;
+    let elapsed = 0;
+    let waiting = 0;
+    let start: number | undefined;
+
+    function tick(now: number) {
+      const delta = previous ? Math.min(now - previous, 64) : 0;
+      previous = now;
+      // Allow a slow model to load without trapping the carousel on a poster.
+      if (viewer.dataset.status === "loading" && waiting < 8000) {
+        waiting += delta;
+      } else {
+        elapsed += delta;
+      }
+      const progress = Math.max(0, Math.min(1, (elapsed - (slide ? SWAP_MS : 0)) / TURN_MS));
+      if (progress > 0 && viewer.dataset.status === "ready") {
+        // Keep each machine's last angle through the swap, then turn back on its next visit.
+        start ??= viewer.turntableRotation;
+        const end = start < arc / 2 ? 0 : arc;
+        const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+        viewer.resetTurntableRotation(start + (end - start) * eased);
+      }
+      if (progress === 1) {
+        setSlide(index => index + 1);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
     }
-    schedule();
-    document.addEventListener("visibilitychange", schedule);
+    function sync() {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(container);
+    document.addEventListener("visibilitychange", sync);
     return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", schedule);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [slide]);
 
   return <div className="hero-composition">
     <div className="hero-intro">
@@ -40,7 +87,7 @@ export default function MachinePresentation() {
         <a href="#machines">View all machines</a>
       </div>
     </div>
-    <div className="hero-machines" aria-label="Featured machines">
+    <div ref={stage} className="hero-machines" aria-label="Featured machines">
       {RANGE_MACHINES.map((machine, index) => <div key={machine.key} className="hero-machine" data-active={index === active}
         data-motion={slide === 0 ? "idle" : index === active ? "enter" : "exit"} aria-hidden={index !== active} inert>
         <MachineViewer machine={machine} retry={0} onRetry={() => {}} displayOnly />

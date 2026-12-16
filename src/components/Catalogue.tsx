@@ -59,7 +59,7 @@ export default function Catalogue({ photos, viewQuote }: {
   }
   return <section id="catalogue" aria-labelledby="catalogue-title">
     <header className="catalogue-head">
-      <div><p className="eyebrow">{PRODUCTS.length} PRODUCTS / {families.length} SECTIONS</p>
+      <div><p className="eyebrow">06 / {PRODUCTS.length} PRODUCTS / {families.length} SECTIONS</p>
         <h2 id="catalogue-title">Full product catalogue</h2></div>
       <button type="button" className="quote-list-control" onClick={viewQuote}>Quote list ({items.length})</button>
     </header>
