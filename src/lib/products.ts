@@ -32,6 +32,15 @@ const photos: [string, string][] = [
   ["carbon", "A carbon hand lap for bench finishing."],
 ];
 const byId = new Map(listings.map(item => [item.id, item]));
+export const productViews: Partial<Record<string, [string, string][]>> = {
+  lapping: [["guard-left", "Left side"]],
+  "lap-18": [["lap-18-angle", "Three-quarter view"]],
+  "lap-24": [["lap-24-front", "Front view"]],
+  "lap-28": [["lap-28-air", "MLP-28 with pneumatic heads"]],
+  pneumatic: [["pneumatic-angle", "Control panel view"]],
+  "flat-lapping": [["flat-angle", "Side view"], ["flat-rear", "Rear view"]],
+  valve: [["valve-front", "Front view"]],
+};
 export const FEATURED_PRODUCTS: Product[] = [
   ...RANGE_MACHINES.map(machine => ({
     id: machine.key, name: machine.name, description: machine.intro, kind: "machine" as const,
@@ -49,6 +58,7 @@ export const FEATURED_PRODUCTS: Product[] = [
 export const PRODUCTS: Product[] = listings.map(listing =>
   FEATURED_PRODUCTS.find(product => product.id === listing.id) ?? {
     id: listing.id, name: listing.name, kind: listing.kind, description: listing.description,
+    image: listing.id === "lapping" ? "/images/range/views/guard-right.webp" : undefined,
     status: "enquiry", source: "Client range, configuration on request", listing,
   }
 );

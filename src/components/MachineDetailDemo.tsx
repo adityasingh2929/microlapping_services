@@ -7,7 +7,7 @@ import { reducedMotion } from "./motion";
 import { gsap } from "@/lib/gsap";
 import MachineViewer from "./MachineViewer";
 import Image from "next/image";
-import type { Product } from "@/lib/products";
+import { productViews, type Product } from "@/lib/products";
 import { families } from "@/lib/catalogue";
 import { MLP_MODELS, SPEC_LABELS, type SpecKey } from "@/lib/data";
 import { ArrowUpRight } from "lucide-react";
@@ -52,7 +52,7 @@ function frame(box: Box) {
 }
 
 /** One image node is borrowed by the native top-layer dialog, then returned to its slot.
- * React never changes this leaf while borrowed. Cleanup returns it before unmount.
+ * The gallery updates the image source in place. Cleanup returns it before unmount.
  * No clone, portal-key change, second image, or model-viewer remount is involved.
  */
 export default function MachineDetailDemo({ product, hold, disabled, badge }: {
@@ -62,12 +62,18 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
   const source = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLDivElement>(null);
   const [retry, setRetry] = useState(0);
+  const [view, setView] = useState(0);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const live = !badge && product.machine?.model ? product.machine : undefined;
   const titleId = (badge ? "listing-" : "detail-") + product.id;
   const listing = product.listing;
   const guide = guides[product.id];
   const photo = product.image ?? (guide ? `/brochures/${guide.files[0][0]}.jpg` : (product.machine && "/showcase/" + product.machine.poster));
+  const extras = productViews[product.id];
+  const gallery = photo && extras && !live ? [
+    { src: photo, label: "Main view" },
+    ...extras.map(([file, label]) => ({ src: `/images/range/views/${file}.webp`, label })),
+  ] : undefined;
   const mlp = product.machine || product.id.startsWith("lap-") ||
     ["pneumatic", "flat-lapping", "single-sided", "lapping"].includes(product.id);
   const model = product.id.startsWith("lap-") && MLP_MODELS.find(m => m.id === product.id.replace("lap-", "MLP-"));
@@ -249,6 +255,7 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
       restore(catalogue, savedCatalogue);
       transfer(home); restore(image, savedImage);
       modal.close(); delete modal.dataset.phase;
+      setView(0);
       restore(html, savedHtml);
       // Explicit instant scroll overrides the site's smooth-scroll stylesheet.
       window.scrollTo({ left: scroll.x, top: scroll.y, behavior: "instant" });
@@ -300,8 +307,8 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
       <div className="machine-demo-source" ref={source} data-live={!!live}>
         <div ref={picture} className="product-visual">
           {live ? <MachineViewer machine={live} retry={retry} onRetry={() => setRetry(n => n + 1)} compact /> :
-            photo ? <Image unoptimized data-product-photo="" src={photo}
-              alt={product.name} width={640} height={800} draggable={false} /> : badge}
+            photo ? <Image unoptimized data-product-photo="" src={gallery?.[view]?.src ?? photo}
+              alt={view && gallery ? product.name + " – " + gallery[view].label : product.name} width={640} height={800} draggable={false} /> : badge}
         </div>
       </div>
     </div>
@@ -325,7 +332,17 @@ export default function MachineDetailDemo({ product, hold, disabled, badge }: {
       <div className="machine-detail-surface" aria-hidden="true" />
       <button ref={closeControl} type="button" className="machine-detail-close" onClick={() => session.current?.close()} aria-label="Close product details">Close <span aria-hidden="true">×</span></button>
       <div className="machine-detail-layout">
-        <div className="machine-detail-visual" ref={destination} aria-hidden="true" />
+        <div className="machine-detail-visual">
+          <div ref={destination} className="machine-detail-frame" aria-hidden="true" />
+          {gallery && <div className="machine-views" role="group" aria-label="Product photos">
+            {gallery.map(({ src, label }, index) =>
+              <button type="button" key={src} aria-label={label} aria-pressed={view === index}
+                title={label} onClick={() => setView(index)}>
+                <Image unoptimized src={src} alt="" width={64} height={64} />
+              </button>)}
+            <span aria-live="polite">{gallery[view].label}</span>
+          </div>}
+        </div>
         <div className="machine-detail-content" ref={content}>
           <p className="eyebrow">{product.kind === "machine" ? "MACHINE DETAILS" : "ACCESSORIES & CONSUMABLES"}</p>
           <h2 id={titleId}>{product.name}</h2>
